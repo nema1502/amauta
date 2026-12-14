@@ -35,8 +35,8 @@ Early. The engine behind Amauta already runs in production for a public educatio
 
 ### Roadmap
 
-- [ ] Animation engine (Manim) with style themes
-- [ ] Automatic auditors (layout, sync, audio, script, images, licenses)
+- [x] Animation engine (Manim) with style themes: see [engine/](engine/)
+- [ ] Automatic auditors (layout, sync, audio, script, images, licenses): layout, sync, audio and script are in [engine/](engine/); images and licenses are pending
 - [ ] Cultural profile format, with a first example
 - [ ] First end-to-end example lesson, with its seal
 - [ ] Web portal: request, review, comment and approve

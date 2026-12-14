@@ -6,3 +6,17 @@ privado/
 secretos*.json
 *.pem
 *.key
+
+# Salidas de render y auditoria: se regeneran con un comando
+media/
+auditoria/
+produccion/tmp/
+produccion/clips/
+__pycache__/
+.venv/
+venv/
+
+# Videos y audios: pesan mucho para git
+*.mp4
+*.wav
+*.mp3

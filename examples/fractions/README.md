@@ -46,8 +46,21 @@ python seal/seal.py verify examples/fractions/valle-ejemplo/seal.json
 ```
 
 Replace `valle` with `puerto` (and `FractionsValle` with `FractionsPuerto`) for
-the other version. Install the engine's dependencies first with
-`pip install -r engine/requirements.txt`.
+the other version.
+
+**Installing what steps 3 and 4 need.** On Windows, `pip install -r
+engine/requirements.txt` and ffmpeg in your `PATH`. On Debian or Ubuntu:
+
+```bash
+sudo apt-get install ffmpeg libcairo2-dev libpango1.0-dev pkg-config
+pip install -r engine/requirements.txt
+```
+
+Both ways were tested: Windows 11 with Python 3.13, and a clean Ubuntu 24.04
+image on every push (see [`.github/workflows/render.yml`](../../.github/workflows/render.yml)),
+which keeps the rendered video as a download for 14 days. The default font is
+Segoe UI on Windows and the system's `Sans` elsewhere; set `AMAUTA_FUENTE` to
+use another one.
 
 To make a seal of your own run `python seal/seal.py create` on the manifest,
 then `approve`, then `verify`. Running `create` overwrites the seal that is in

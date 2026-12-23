@@ -4,6 +4,7 @@
 **Un estudio abierto de clases con IA para la educación pública.**
 
 [![checks](https://github.com/nema1502/amauta/actions/workflows/ci.yml/badge.svg)](https://github.com/nema1502/amauta/actions/workflows/ci.yml)
+[![render](https://github.com/nema1502/amauta/actions/workflows/render.yml/badge.svg)](https://github.com/nema1502/amauta/actions/workflows/render.yml)
 
 > *Amauta* was the name the Inca gave to their wise teachers.
 > *Amauta* era el nombre que los incas daban a sus sabios maestros.

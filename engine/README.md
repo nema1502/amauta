@@ -25,9 +25,9 @@ pip install -r engine/requirements.txt
 python -m manim render -ql engine/plantillas/plantilla_vertical.py MiLeccion
 ```
 
-Hace falta **ffmpeg** en el PATH (lo usan el auditor de audio y la producción de voz). La fuente por defecto es Segoe UI en Windows y `Sans` en los demás sistemas; se cambia con la variable de entorno `AMAUTA_FUENTE` o en `comun/estilo.py`.
+Hace falta **ffmpeg** en el PATH (lo usan el auditor de audio y la producción de voz). En Debian o Ubuntu: `sudo apt-get install ffmpeg libcairo2-dev libpango1.0-dev pkg-config` antes del `pip install`. La fuente por defecto es Segoe UI en Windows y `Sans` en los demás sistemas; se cambia con la variable de entorno `AMAUTA_FUENTE` o en `comun/estilo.py`.
 
-Probado en Windows 11 con Python 3.13, Manim 0.19.0 y ffmpeg: la plantilla vertical y la lección de ejemplo se renderizan y el auditor de diseño las aprueba.
+Probado con Manim 0.19.0 en Windows 11 (Python 3.13) y, en cada push, en una imagen limpia de Ubuntu 24.04 ([`render.yml`](../.github/workflows/render.yml)): la lección de ejemplo se renderiza y el auditor de diseño la aprueba.
 
 Un ejemplo completo, con dos perfiles culturales y su sello, está en [`examples/fractions/`](../examples/fractions/).
 

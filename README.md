@@ -6,6 +6,9 @@
 [![checks](https://github.com/nema1502/amauta/actions/workflows/ci.yml/badge.svg)](https://github.com/nema1502/amauta/actions/workflows/ci.yml)
 [![render](https://github.com/nema1502/amauta/actions/workflows/render.yml/badge.svg)](https://github.com/nema1502/amauta/actions/workflows/render.yml)
 
+**[Live demo / Demo en vivo →](https://nema1502.github.io/amauta/)**
+Watch the lessons and try to break a seal in your browser. · Mira las clases e intenta romper un sello en tu navegador.
+
 > *Amauta* was the name the Inca gave to their wise teachers.
 > *Amauta* era el nombre que los incas daban a sus sabios maestros.
 
@@ -23,61 +26,69 @@ La misma lección, contada desde dos perfiles culturales (ambos ficticios): una 
 
 ## English
 
-Public education in Latin America needs lessons that follow its own curriculum, languages and culture. Commercial AI video tools are closed, priced per seat in dollars, and produce generic content no one audits.
+A school system cannot take AI-made lessons on trust. A lesson has to follow its
+curriculum, speak from the culture of its students, be free of errors and have
+someone who answers for it. Amauta is an open-source studio that a ministry,
+school network or NGO can run itself, built around that.
 
-Amauta is an open-source studio that a ministry, school network or NGO installs on its own server:
+### How a lesson is made
 
-1. **Each school or region keeps a cultural profile**: its language, regionalized curriculum, local places, festivals, crops and ways of explaining. Teachers and communities write and review it.
-2. **Staff request a lesson** in a web portal: a classroom video, a vertical capsule for phones, or a PDF guide.
-3. **An AI agent produces it** following the official curriculum and speaking from that cultural profile.
-4. **Automatic auditors check it**: layout, audio sync, script, images and their licenses.
-5. **A person approves it.** Nothing is published without human approval.
-6. **Every piece carries its seal (sello)**: the curriculum objective it covers, its sources, the cultural profile used, the auditors it passed and who approved it.
-
-### Principles
-
-- **Owned, not rented.** Runs on the institution's own server, with open-weight models.
-- **Culture is decided by the community**, not by the AI.
-- **Verifiable.** Every lesson can be checked: what the AI did and who approved it.
-- **Cheap enough for public budgets.** A vertical capsule costs a few cents to produce.
-- **Open.** Code under MIT; lessons and cultural profiles under Creative Commons.
-
-### Status
-
-Early. The engine behind Amauta already runs in production for a public education institution in Bolivia (since September 2026). This repository is where its open core is being published, step by step.
-
-### What is in this repository today
-
-| Part | What it is | State |
-|---|---|---|
-| [`profiles/`](profiles/) | The cultural profile format, and a validator that enforces the governance rules: consent, and review by a teacher *and* a community member | Works. The two example profiles are fictitious |
-| [`engine/`](engine/) | A [Manim](https://www.manim.community/) toolkit with a visual theme and automatic auditors for the layout and for the lesson script | Works. Narration still uses an online service; there is no image or license auditor yet |
-| [`seal/`](seal/) | Creates, approves and verifies the seal of a lesson | Works. It is an integrity record, not a cryptographic signature |
-| [`examples/fractions/`](examples/fractions/) | One lesson told from two cultural profiles, sealed end to end | Works. Its profiles and its approval are fictitious demos |
-
-**Not published yet:** the AI agent that writes a lesson from a curriculum objective and a cultural profile, the web portal, and the Docker install. In the example, the script and the animation were written by hand.
-
-### How the pieces fit
+| Step | Today |
+|---|---|
+| 1. A school or region writes its **cultural profile**: language, places, festivals, ways of explaining, and what must not be used. Teachers and the community review it. | Works |
+| 2. Someone asks for a lesson. | On the command line; a web portal is planned |
+| 3. An **agent drafts it** with an open-weight model on your own machine. | First version: short vertical capsules ([`studio/`](studio/)) |
+| 4. **Automatic auditors** check it: arithmetic, the community's avoid list, layout, and a seven-question review checklist. | Works. Audio sync, images and licenses are pending |
+| 5. **A person approves it** and signs the exact video. Nothing is publishable without that. | Works |
+| 6. Every lesson carries its **seal**: objective, sources, profile, model, checks and approval. | Works ([`seal/`](seal/)) |
 
 ```mermaid
 flowchart LR
     CP["Cultural profile<br/>written and reviewed by<br/>teachers and the community"]
     OBJ["Curriculum objective"]
-    AGENT["Lesson agent<br/>not published yet"]
-    LES["Lesson<br/>script + animation"]
-    AUD["Automatic auditors<br/>script, layout"]
-    HUM["A person approves"]
-    SEAL["Seal<br/>files, profile, audits, approval"]
+    AGENT["Lesson agent<br/>open-weight model"]
+    AUD["Automatic auditors<br/>arithmetic, avoid list,<br/>layout, checklist"]
+    HUM["A person reviews<br/>and signs"]
+    SEAL["Seal<br/>files, profile, checks, approval"]
     VER["seal.py verify<br/>INTEGRITY and PUBLISHABLE"]
 
-    CP --> LES
-    OBJ --> LES
-    AGENT -.-> LES
-    LES --> AUD --> HUM --> SEAL --> VER
-
-    classDef planned stroke-dasharray: 5 5
-    class AGENT planned
+    CP --> AGENT
+    OBJ --> AGENT
+    AGENT --> AUD --> HUM --> SEAL --> VER
+    AUD -. problems go back .-> AGENT
 ```
+
+### Principles
+
+- **Owned, not rented.** The agent runs on your own machine with an open-weight
+  model, and the community's profile does not leave it.
+- **Culture is decided by the community**, not by the AI. Its consent can expire
+  or be withdrawn.
+- **Verifiable.** A seal says what was checked and who approved it, and anyone
+  can verify it.
+- **Within reach of a public budget.** A draft takes a minute or two on a laptop
+  CPU, with no per-seat license.
+- **Open.** Code under MIT; lessons and cultural profiles under Creative Commons,
+  or under a community's own terms.
+
+### What is in this repository today
+
+| Part | What it is | State |
+|---|---|---|
+| [`studio/`](studio/) | The lesson agent: drafts a capsule from a curriculum objective and a cultural profile, and sends back what fails the checks | First version. [An unedited draft](examples/agent-draft/) |
+| [`profiles/`](profiles/) | The cultural profile format, and a validator that enforces its governance rules: consent, and review by a teacher *and* a community member | Works. The two example profiles are fictitious |
+| [`seal/`](seal/) | Creates, approves, signs and verifies the seal of a lesson | Works |
+| [`engine/`](engine/) | A [Manim](https://www.manim.community/) toolkit with a visual theme and auditors for layout, script and arithmetic | Works. Narration still uses an online service; there is no image or license auditor yet |
+| [`examples/`](examples/) | A lesson told from two cultural profiles, sealed end to end, and a draft by the agent | Works. Profiles and approvals are fictitious demos |
+| [`web/`](web/) | The [demo page](https://nema1502.github.io/amauta/), built by CI from the repository | Works |
+
+**Not built yet:** the web portal to request and review lessons, narration with
+open models, and the Docker install.
+
+**Where it comes from.** The engine grew out of a private system that has been
+producing lessons for a public education institution in Bolivia since September
+2026. That system is not in this repository. What is here is its open core,
+rebuilt and published step by step.
 
 ### Try it in two minutes
 
@@ -92,92 +103,90 @@ python seal/seal.py verify examples/fractions/valle-ejemplo/seal.json   # verify
 python -m unittest discover -s tests                                    # run the tools' tests
 ```
 
-The seal is intact, and the lesson is **not publishable, on purpose**: its profile is a fictitious demo and its "approval" is a labeled demo. Now try to break it: change one character in `examples/fractions/valle-ejemplo/script.md` and run the second command again. It reports `INTEGRITY: BROKEN`. (`git checkout examples/fractions/valle-ejemplo/script.md` undoes your change.)
+The seal is intact and the lesson is **not publishable, on purpose**: its profile
+is invented and its approval is a demo. Now break it: change one character in
+`examples/fractions/valle-ejemplo/script.md` and run the second command again. It
+reports `INTEGRITY: BROKEN`. (`git checkout examples/fractions/valle-ejemplo/script.md`
+undoes your change.)
 
-To render the lesson yourself you need Manim and ffmpeg: see [examples/fractions/](examples/fractions/).
+To draft a lesson with a local model, see [`studio/`](studio/). To render one
+yourself you need Manim and ffmpeg: see [`examples/fractions/`](examples/fractions/).
 
 ### Roadmap
 
-- [x] Animation engine (Manim) with style themes: see [engine/](engine/)
-- [ ] Automatic auditors (layout, sync, audio, script, images, licenses): layout and script are tested on the example lesson; sync and audio are in [engine/](engine/) but not yet tested on new lessons; images and licenses are pending
-- [x] Cultural profile format, with a first example: see [profiles/](profiles/) (the examples are fictitious)
+The order and what counts as done are in [docs/plan.md](docs/plan.md).
+
+- [x] Animation engine (Manim) with style themes
+- [x] Cultural profile format, with consent and governance rules (the examples are fictitious)
+- [x] First end-to-end example lesson, with its seal (its approval is a demo)
+- [x] Lesson agent, first version: vertical capsules with an open-weight model
+- [x] Signed seals
+- [ ] Automatic auditors: layout, script and arithmetic work; sync and audio are in [engine/](engine/) but not yet tested on new lessons; images and licenses are pending
 - [ ] First cultural profile written with a real community
-- [x] First end-to-end example lesson, with its seal: see [examples/fractions/](examples/fractions/) (its approval is a demo)
-- [ ] Lesson agent: writes a script from a curriculum objective and a cultural profile
-- [ ] Signed seals (cryptographic signatures)
-- [ ] Web portal: request, review, comment and approve
+- [ ] Web portal: request, review, comment and sign
 - [ ] One-command install with Docker
-- [ ] Open-weight models by default
-- [ ] Narration in Latin American Spanish and Indigenous languages (Quechua, Aymara, Guarani), reviewed by native speakers
+- [ ] Narration with open models, in Spanish and Indigenous languages (Quechua, Aymara, Guarani), reviewed by native speakers
 - [ ] Open lesson library (Creative Commons)
 
 ---
 
 ## Español
 
-La educación pública en Latinoamérica necesita clases que sigan su propio currículo, sus idiomas y su cultura. Las herramientas comerciales de video con IA son cerradas, cobran por usuario en dólares y producen contenido genérico que nadie audita.
+Un sistema educativo no puede creerle a ojos cerrados a una clase hecha con IA.
+La clase tiene que seguir su currículo, hablar desde la cultura de sus
+estudiantes, no tener errores y tener a alguien que responda por ella. Amauta es
+un estudio de código abierto, pensado para eso, que un ministerio, una red de
+colegios o una ONG puede correr por su cuenta.
 
-Amauta es un estudio de código abierto que un ministerio, una red de colegios o una ONG instala en su propio servidor:
+### Cómo se hace una clase
 
-1. **Cada colegio o región tiene un perfil cultural**: su idioma, su currículo regionalizado, sus lugares, fiestas, cultivos y formas de explicar. Lo escriben y revisan los profesores y las comunidades.
-2. **El personal pide una clase** en un portal web: un video para el aula, una cápsula vertical para celular o una guía en PDF.
-3. **Un agente de IA la produce** siguiendo el currículo oficial y hablando desde ese perfil cultural.
-4. **Auditores automáticos la revisan**: diseño, sincronía del audio, guion, imágenes y sus licencias.
-5. **Una persona la aprueba.** Nada se publica sin aprobación humana.
-6. **Cada pieza sale con su sello**: el objetivo del currículo que cubre, sus fuentes, el perfil cultural usado, los auditores que pasó y quién la aprobó.
+| Paso | Hoy |
+|---|---|
+| 1. Un colegio o región escribe su **perfil cultural**: idioma, lugares, fiestas, formas de explicar y lo que no debe usarse. Lo revisan profesores y la comunidad. | Funciona |
+| 2. Alguien pide una clase. | Por línea de comandos; el portal web está planeado |
+| 3. Un **agente escribe el borrador** con un modelo de pesos abiertos en tu propia máquina. | Primera versión: cápsulas verticales cortas ([`studio/`](studio/)) |
+| 4. **Auditores automáticos** lo revisan: las cuentas, lo que la comunidad pidió evitar, el diseño y una lista de siete preguntas. | Funciona. Faltan sincronía del audio, imágenes y licencias |
+| 5. **Una persona lo aprueba** y firma el video exacto. Sin eso nada es publicable. | Funciona |
+| 6. Cada clase lleva su **sello**: objetivo, fuentes, perfil, modelo, controles y aprobación. | Funciona ([`seal/`](seal/)) |
 
 ### Principios
 
-- **Propio, no alquilado.** Corre en el servidor de la institución, con modelos de pesos abiertos.
-- **La cultura la decide la comunidad**, no la IA.
-- **Verificable.** Cada clase se puede revisar: qué hizo la IA y quién la aprobó.
-- **Barato para un presupuesto público.** Una cápsula vertical cuesta unos centavos.
-- **Abierto.** El código con licencia MIT; las clases y los perfiles culturales con Creative Commons.
+- **Propio, no alquilado.** El agente corre en tu máquina con un modelo de pesos
+  abiertos, y el perfil de la comunidad no sale de ahí.
+- **La cultura la decide la comunidad**, no la IA. Su consentimiento puede vencer
+  o retirarse.
+- **Verificable.** El sello dice qué se revisó y quién aprobó, y cualquiera puede
+  comprobarlo.
+- **Al alcance de un presupuesto público.** Un borrador toma uno o dos minutos en
+  el procesador de una laptop, sin licencias por usuario.
+- **Abierto.** El código con licencia MIT; las clases y los perfiles con Creative
+  Commons o con los términos propios de una comunidad.
 
-### Estado
+### Qué hay hoy
 
-Inicial. El motor detrás de Amauta ya funciona en producción para una institución pública de educación en Bolivia (desde septiembre de 2026). En este repositorio se va publicando su núcleo abierto, paso a paso.
+Lo mismo que en la tabla en inglés: el agente ([`studio/`](studio/)), con
+[un borrador sin editar](examples/agent-draft/); los perfiles culturales
+([`profiles/`](profiles/)); el sello con firma ([`seal/`](seal/)); el motor de
+animación y sus auditores ([`engine/`](engine/)); los ejemplos
+([`examples/`](examples/)) y la [página de demostración](https://nema1502.github.io/amauta/).
 
-### Qué hay hoy en este repositorio
+**Todavía no existe:** el portal web para pedir y revisar clases, la voz con
+modelos abiertos y la instalación con Docker.
 
-| Parte | Qué es | Estado |
-|---|---|---|
-| [`profiles/`](profiles/) | El formato del perfil cultural y un validador que hace cumplir las reglas de gobierno: consentimiento, y revisión de un profesor *y* de alguien de la comunidad | Funciona. Los dos perfiles de ejemplo son ficticios |
-| [`engine/`](engine/) | Un kit de [Manim](https://www.manim.community/) con tema visual y auditores automáticos del diseño y del guion de la lección | Funciona. La voz todavía usa un servicio en línea; aún no hay auditor de imágenes ni de licencias |
-| [`seal/`](seal/) | Crea, aprueba y verifica el sello de una lección | Funciona. Es un registro de integridad, no una firma criptográfica |
-| [`examples/fractions/`](examples/fractions/) | Una lección contada desde dos perfiles culturales, sellada de punta a punta | Funciona. Sus perfiles y su aprobación son demostraciones ficticias |
-
-**Todavía no está publicado:** el agente de IA que escribe una lección a partir de un objetivo del currículo y de un perfil cultural, el portal web y la instalación con Docker. En el ejemplo, el guion y la animación se escribieron a mano.
+**De dónde viene.** El motor nació de un sistema privado que produce clases para
+una institución pública de educación en Bolivia desde septiembre de 2026. Ese
+sistema no está en este repositorio. Aquí está su núcleo abierto, reconstruido y
+publicado paso a paso.
 
 ### Pruébalo en dos minutos
 
-Hace falta Python 3.9 o más nuevo. No hay nada que instalar. Los comandos son los mismos de la sección en inglés:
+Hace falta Python 3.9 o más nuevo, sin instalar nada. Los comandos son los de la
+sección en inglés. El sello sale intacto y la clase **no es publicable, a
+propósito**: su perfil es inventado y su aprobación es una demostración. Cambia un
+carácter de `examples/fractions/valle-ejemplo/script.md`, verifica de nuevo y
+dirá `INTEGRITY: BROKEN`.
 
-```bash
-git clone https://github.com/nema1502/amauta
-cd amauta
-
-python profiles/validate.py profiles                                    # revisa los perfiles culturales
-python seal/seal.py verify examples/fractions/valle-ejemplo/seal.json   # verifica el sello de una lección
-python -m unittest discover -s tests                                    # corre las pruebas de las herramientas
-```
-
-El sello está intacto y la lección **no es publicable, a propósito**: su perfil es una demostración ficticia y su «aprobación» es una demostración marcada como tal. Ahora intenta romperlo: cambia un carácter de `examples/fractions/valle-ejemplo/script.md` y corre de nuevo el segundo comando. Dirá `INTEGRITY: BROKEN`. (`git checkout examples/fractions/valle-ejemplo/script.md` deshace tu cambio.)
-
-### Hoja de ruta
-
-- [x] Motor de animación (Manim) con temas de estilo: ver [engine/](engine/)
-- [ ] Auditores automáticos (diseño, sincronía, audio, guion, imágenes, licencias): diseño y guion están probados con la lección de ejemplo; sincronía y audio están en [engine/](engine/) pero aún no se probaron con lecciones nuevas; imágenes y licencias están pendientes
-- [x] Formato del perfil cultural, con un primer ejemplo: ver [profiles/](profiles/) (los ejemplos son ficticios)
-- [ ] Primer perfil cultural escrito con una comunidad real
-- [x] Primera lección de ejemplo de punta a punta, con su sello: ver [examples/fractions/](examples/fractions/) (su aprobación es una demostración)
-- [ ] Agente de lecciones: escribe un guion a partir de un objetivo del currículo y un perfil cultural
-- [ ] Sellos firmados (firmas criptográficas)
-- [ ] Portal web: pedir, revisar, comentar y aprobar
-- [ ] Instalación con un solo comando con Docker
-- [ ] Modelos de pesos abiertos por defecto
-- [ ] Narración en español latinoamericano y en lenguas indígenas (quechua, aimara, guaraní), revisada por hablantes nativos
-- [ ] Biblioteca abierta de lecciones (Creative Commons)
+La hoja de ruta de arriba y el [plan](docs/plan.md) dicen qué sigue.
 
 ---
 
@@ -190,8 +199,10 @@ Author / Autor: [Nicolas Mejia Agreda](https://www.linkedin.com/in/nicolas-mejia
 
 ## License / Licencia
 
-Code: [MIT](LICENSE). Lessons and cultural profiles: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Code: [MIT](LICENSE). Lessons and cultural profiles:
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), unless a community
+publishes its profile under its own terms.
 
 ## Contributing / Contribuir
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). / Mira [CONTRIBUTING.md](CONTRIBUTING.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) · [Code of conduct / Código de conducta](CODE_OF_CONDUCT.md) · [Security / Seguridad](SECURITY.md)

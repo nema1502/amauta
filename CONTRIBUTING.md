@@ -40,14 +40,15 @@ python profiles/validate.py profiles     # every cultural profile
 python seal/seal.py verify examples/fractions/valle-ejemplo/seal.json
 ```
 
-- Tools in `profiles/`, `seal/` and the script auditor use only the Python
-  standard library, so they run anywhere.
+- The tools in `profiles/`, `seal/`, `studio/` (the agent) and the script and
+  arithmetic auditors use only the Python standard library, so they run
+  anywhere. The capsule renderer and the layout auditor need Manim.
 - A change to a tool comes with a test. A bug comes with a test that fails
   before the fix.
 - The animation engine needs Manim and ffmpeg: see [`engine/`](engine/).
-- If you change a file that a seal covers (`lesson.py`, a script or a profile),
-  the seal breaks on purpose. Re-create it with `seal/seal.py create` and say
-  so in your pull request.
+- If you change a file that a seal covers (a lesson, its script, a profile, the
+  capsule renderer or the engine theme), the seal breaks on purpose. Re-create
+  it with `seal/seal.py create` and say so in your pull request.
 - Commit messages: short, in the imperative ("Add ...", "Fix ...").
 
 ## Be kind

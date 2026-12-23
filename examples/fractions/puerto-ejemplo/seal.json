@@ -1,0 +1,78 @@
+{
+  "seal_version": "0.1",
+  "fictitious": true,
+  "lesson": {
+    "id": "fractions-puerto-ejemplo",
+    "title": "Fracciones: partes iguales de un todo (versión Puerto Ejemplo)",
+    "language": "es",
+    "format": "vertical-capsule",
+    "files": [
+      {
+        "path": "../lesson.py",
+        "sha256": "36c79ae3529931f939918ecf83fde45221e90920ef90f68b9c53425577d72fcc"
+      },
+      {
+        "path": "script.md",
+        "sha256": "545fc53ae8d97f918b6c2bd54f50d69761fe79f1c89219347d1b405c02ad9131"
+      }
+    ],
+    "digest": "679ee9f24d901f2b5835d0bb201d71b3819e2e37183ff2cf7868c9a27b5e4c4d"
+  },
+  "curriculum": {
+    "objective_id": "EJEMPLO-MAT-FRACCIONES-01",
+    "objective": "Reconocer una fracción como partes iguales de un todo y ver que 2/4 y 1/2 son la misma cantidad.",
+    "source": "Referencia inventada para el ejemplo. Una lección real cita el currículo regionalizado de la institución."
+  },
+  "sources": [
+    {
+      "type": "generated",
+      "description": "Dibujos, textos y animación generados por el motor desde lesson.py y el perfil puerto-ejemplo. No hay fotos, música ni voz.",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "cultural_profile": {
+    "id": "puerto-ejemplo",
+    "version": "0.1.0",
+    "status": "draft",
+    "fictitious": true,
+    "path": "../../../profiles/puerto-ejemplo/profile.json",
+    "sha256": "dffb126cd6cde94b43f987418ddbc22c10d52be6bc53bfe7bdc3742c34253c43"
+  },
+  "root": "../../..",
+  "audits": [
+    {
+      "name": "script",
+      "command": "python engine/auditor/auditar_guion.py examples/fractions/puerto-ejemplo/script.md --perfil profiles/puerto-ejemplo/profile.json",
+      "tool": "engine/auditor/auditar_guion.py",
+      "tool_sha256": "3b532b28923cdc62e8cbad976e8505e2c7c267c6a76ee76fde007b0d72d7cda8",
+      "exit_code": 0,
+      "passed": true,
+      "ran_at": "2026-12-23T14:17:01Z",
+      "verdict": "APROBADO",
+      "errors": 0,
+      "warnings": 0,
+      "summary": "APROBADO: 0 errores, 0 avisos"
+    },
+    {
+      "name": "layout",
+      "command": "python engine/auditor/auditar.py examples/fractions/lesson.py FractionsPuerto",
+      "tool": "engine/auditor/auditar.py",
+      "tool_sha256": "ee52bfeb7584ef97454db81598df0bfacdb183741a00ffcac02bac5d93b50067",
+      "exit_code": 0,
+      "passed": true,
+      "ran_at": "2026-12-23T14:17:34Z",
+      "verdict": "APROBADO",
+      "errors": 0,
+      "warnings": 0,
+      "summary": "APROBADO: 0 errores, 0 avisos"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "role": "demo-reviewer",
+    "approved_at": "2026-12-23",
+    "digest": "679ee9f24d901f2b5835d0bb201d71b3819e2e37183ff2cf7868c9a27b5e4c4d",
+    "note": "Fictitious demo approval. No real person reviewed this lesson."
+  },
+  "created_at": "2026-12-23T14:17:34Z"
+}

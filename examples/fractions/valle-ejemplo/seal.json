@@ -1,0 +1,78 @@
+{
+  "seal_version": "0.1",
+  "fictitious": true,
+  "lesson": {
+    "id": "fractions-valle-ejemplo",
+    "title": "Fracciones: partes iguales de un todo (versión Valle Ejemplo)",
+    "language": "es",
+    "format": "vertical-capsule",
+    "files": [
+      {
+        "path": "../lesson.py",
+        "sha256": "36c79ae3529931f939918ecf83fde45221e90920ef90f68b9c53425577d72fcc"
+      },
+      {
+        "path": "script.md",
+        "sha256": "e8d1c43c36906002602beed5d86c1b175763677a0b3bd537124d1f5e77e5e877"
+      }
+    ],
+    "digest": "c78c04ea5d871e3c09abb0867b7e18e5000868fdbf74479283f4c1ec29b857f5"
+  },
+  "curriculum": {
+    "objective_id": "EJEMPLO-MAT-FRACCIONES-01",
+    "objective": "Reconocer una fracción como partes iguales de un todo y ver que 2/4 y 1/2 son la misma cantidad.",
+    "source": "Referencia inventada para el ejemplo. Una lección real cita el currículo regionalizado de la institución."
+  },
+  "sources": [
+    {
+      "type": "generated",
+      "description": "Dibujos, textos y animación generados por el motor desde lesson.py y el perfil valle-ejemplo. No hay fotos, música ni voz.",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "cultural_profile": {
+    "id": "valle-ejemplo",
+    "version": "0.1.0",
+    "status": "draft",
+    "fictitious": true,
+    "path": "../../../profiles/valle-ejemplo/profile.json",
+    "sha256": "94c1b42502955b63e572933d0baf426da020e871f9fb5fefa4f5ac0d55f1359f"
+  },
+  "root": "../../..",
+  "audits": [
+    {
+      "name": "script",
+      "command": "python engine/auditor/auditar_guion.py examples/fractions/valle-ejemplo/script.md --perfil profiles/valle-ejemplo/profile.json",
+      "tool": "engine/auditor/auditar_guion.py",
+      "tool_sha256": "3b532b28923cdc62e8cbad976e8505e2c7c267c6a76ee76fde007b0d72d7cda8",
+      "exit_code": 0,
+      "passed": true,
+      "ran_at": "2026-12-23T14:16:27Z",
+      "verdict": "APROBADO",
+      "errors": 0,
+      "warnings": 0,
+      "summary": "APROBADO: 0 errores, 0 avisos"
+    },
+    {
+      "name": "layout",
+      "command": "python engine/auditor/auditar.py examples/fractions/lesson.py FractionsValle",
+      "tool": "engine/auditor/auditar.py",
+      "tool_sha256": "ee52bfeb7584ef97454db81598df0bfacdb183741a00ffcac02bac5d93b50067",
+      "exit_code": 0,
+      "passed": true,
+      "ran_at": "2026-12-23T14:17:01Z",
+      "verdict": "APROBADO",
+      "errors": 0,
+      "warnings": 0,
+      "summary": "APROBADO: 0 errores, 0 avisos"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "role": "demo-reviewer",
+    "approved_at": "2026-12-23",
+    "digest": "c78c04ea5d871e3c09abb0867b7e18e5000868fdbf74479283f4c1ec29b857f5",
+    "note": "Fictitious demo approval. No real person reviewed this lesson."
+  },
+  "created_at": "2026-12-23T14:17:01Z"
+}

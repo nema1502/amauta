@@ -4,79 +4,85 @@
 
 Every Amauta lesson travels with a **seal**: a small JSON file that says which
 files make up the lesson, which curriculum objective it covers, which cultural
-profile it was made from, which automatic auditors it passed, and which person
-approved *exactly that content*.
+profile it was made from, which model drafted it (if any), which automatic
+auditors it passed, and which person approved *exactly that*.
 
-`seal.py` creates, approves and verifies seals. It uses only the Python
-standard library.
+`seal.py` creates, approves and verifies seals. It needs only the Python
+standard library; signatures use OpenSSH's `ssh-keygen`.
 
 ```bash
-python seal/seal.py create  examples/fractions/valle-ejemplo/manifest.json
-python seal/seal.py approve examples/fractions/valle-ejemplo/seal.json --role teacher
-python seal/seal.py verify  examples/fractions/valle-ejemplo/seal.json
+python seal/seal.py create  path/to/manifest.json
+python seal/seal.py approve path/to/seal.json --role teacher \
+    --video lesson.mp4 --key ~/.ssh/amauta_reviewer --signer teacher-1
+python seal/seal.py verify  path/to/seal.json --video lesson.mp4
 ```
 
 | Command | What it does |
 |---|---|
-| `create MANIFEST` | Validates the cultural profile, hashes the lesson files and the profile, **runs every auditor** listed in the manifest, and writes `seal.json` next to it with the approval still `pending`. `--skip-audits` skips the auditors (such a seal can never be approved). |
-| `approve SEAL --role ROLE` | Records that a person approved exactly this content. It refuses when the seal is not intact or when any auditor did not pass. `--name` and `--note` are optional; put a name only if the person agrees to it. |
-| `verify SEAL` | Checks the seal against the files next to it and prints two separate verdicts. `--production` also exits with code 1 when the lesson is not publishable. |
+| `create MANIFEST` | Validates the cultural profile, hashes the lesson files and the profile, **runs every auditor** listed in the manifest and writes `seal.json` with the approval `pending`. `--skip-audits` skips them (such a seal can never be approved). |
+| `approve SEAL --role ROLE` | Records that a person approved exactly this record. `--video` binds the video they watched; `--key` and `--signer` sign the approval. It refuses when the seal is not intact or any auditor did not pass. `--name` only if the person agrees. |
+| `verify SEAL` | Checks the seal against the files next to it and prints two verdicts. `--video` also checks the video file. `--production` is for a publishing step: it needs `--video` for a video lesson and exits 1 unless the lesson is publishable. |
+
+`verify` never runs the commands written in a seal.
 
 ## Two verdicts, not one
 
-| | Question | When it holds |
-|---|---|---|
-| **INTEGRITY** | Is everything still what was sealed? | Every file, the profile and the approval match. One changed byte breaks it. |
-| **PUBLISHABLE** | May this reach students? | Integrity is intact, **and** every auditor passed, **and** a person approved exactly this content, **and** the cultural profile is `approved`, **and** nothing is marked fictitious. |
+**INTEGRITY: is everything still what was sealed?** Every lesson file, the
+profile and the seal itself match their hashes, and a signature, if there is
+one, matches.
 
-This is the output for the example lesson in this repository:
+**PUBLISHABLE: may this reach students?** Only when all of this holds:
 
-```text
-$ python seal/seal.py verify examples/fractions/valle-ejemplo/seal.json
+- integrity is intact;
+- every auditor passed, the required ones are there (script, numbers and, for a
+  video capsule, layout), and each one is **the same auditor code as yours**,
+  run on the sealed files and on this lesson's profile;
+- the cultural profile is `approved` and its consent has not been withdrawn or
+  expired;
+- nothing is marked fictitious;
+- the approval covers this record, names the video for a video lesson, and is
+  **signed by someone on your list of reviewers**.
 
-  OK     structure is valid
-  OK     file ../lesson.py  sha256 c23a4a8143d8
-  OK     file script.md  sha256 e8d1c43c3690
-  OK     profile valle-ejemplo v0.1.0 [draft, fictitious]  hash matches and it validates
-  BLOCK  profile "valle-ejemplo" is draft, not approved
-  BLOCK  profile "valle-ejemplo" is fictitious (a demo)
-  OK     lesson digest matches
-  BLOCK  the seal is marked fictitious (a demo)
-  OK     audit script: APROBADO: 0 errores, 0 avisos  (auditor unchanged)
-  OK     audit layout: APROBADO: 0 errores, 0 avisos  (auditor unchanged)
-  OK     approval: demo-reviewer on 2026-12-23 (approved content = current content)
+## Reviewers sign, and the list is yours
 
-INTEGRITY:    intact
-PUBLISHABLE:  no
-  - profile "valle-ejemplo" is draft, not approved
-  - profile "valle-ejemplo" is fictitious (a demo)
-  - the seal is marked fictitious (a demo)
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/amauta_reviewer     # once, per reviewer
 ```
 
-The example is **intact but not publishable, on purpose**: its profile is an
-invention, and the "approval" in it is a labeled demo (`demo-reviewer`, no real
-person). The same lesson with a real, approved profile and a real approval
-would say `PUBLISHABLE: yes`.
-
-### Try to break it
-
-Change one character in `examples/fractions/valle-ejemplo/script.md` and run
-`verify` again:
+The institution keeps the public keys of its reviewers in `seal/allowed_signers`
+(or another file given with `--signers`), one per line:
 
 ```text
-  FAIL   file script.md: changed since it was sealed (hash differs)
-INTEGRITY:    BROKEN
+teacher-1 namespaces="amauta-seal" ssh-ed25519 AAAAC3Nza... 
 ```
 
-Undo it with `git checkout examples/fractions/valle-ejemplo/script.md`. The
-same happens if you change `lesson.py` or the profile. And if someone edits
-the content, then re-creates the seal, the approval goes back to `pending`:
-an approval cannot move to content it never saw.
+The list is read from your copy, never from the seal, so a seal cannot name its
+own reviewers. A public seal holds a reviewer id such as `teacher-1`, not a
+personal name, unless that person wants it there.
+
+## Try it
+
+The example lessons in this repository are intact and **not publishable, on
+purpose**: their profiles are invented and their approvals are labeled demos.
+
+```bash
+python seal/seal.py verify examples/fractions/valle-ejemplo/seal.json
+```
+
+Change one character in `examples/fractions/valle-ejemplo/script.md` and run it
+again: `INTEGRITY: BROKEN`. Undo it with
+`git checkout examples/fractions/valle-ejemplo/script.md`. Editing a file and
+re-creating the seal sends the approval back to `pending`: an approval cannot
+move to content it never saw.
+
+[`examples/agent-draft/`](../examples/agent-draft/) shows the other side: a
+draft written by a model whose seal records that the review checklist was never
+answered.
 
 ## The manifest
 
 A manifest says what to seal. Paths are relative to the manifest, except the
-commands, which run from `root`.
+auditor commands, which run from `root`.
 
 ```json
 {
@@ -87,60 +93,48 @@ commands, which run from `root`.
   "fictitious": true,
   "profile": "../../../profiles/valle-ejemplo/profile.json",
   "root": "../../..",
-  "curriculum": {
-    "objective_id": "EJEMPLO-MAT-FRACCIONES-01",
-    "objective": "Reconocer una fracción como partes iguales de un todo ...",
-    "source": "Referencia inventada para el ejemplo. ..."
-  },
-  "sources": [
-    { "type": "generated", "description": "...", "license": "CC BY 4.0" }
-  ],
-  "files": ["../lesson.py", "script.md"],
+  "curriculum": { "objective_id": "...", "objective": "...", "source": "..." },
+  "sources": [ { "type": "generated", "description": "...", "license": "CC BY 4.0" } ],
+  "files": ["../lesson.py", "script.md", "../../../engine/comun/estilo.py"],
   "audits": [
-    { "name": "script", "command": "python engine/auditor/auditar_guion.py ... --perfil ..." },
-    { "name": "layout", "command": "python engine/auditor/auditar.py examples/fractions/lesson.py FractionsValle" }
+    { "name": "script",  "command": "python engine/auditor/auditar_guion.py examples/.../script.md --perfil profiles/.../profile.json" },
+    { "name": "numbers", "command": "python engine/auditor/auditar_numeros.py examples/.../script.md" },
+    { "name": "layout",  "command": "python engine/auditor/auditar.py examples/fractions/lesson.py FractionsValle --perfil profiles/.../profile.json" }
   ]
 }
 ```
 
-An auditor is any command that exits with `0` when the lesson passes. If it
-prints a line such as `APROBADO: 0 errores, 1 avisos`, the seal records those
-counts too. A leading `python` runs with the same interpreter as `seal.py`, so
-run `seal.py` from the environment where the auditors' dependencies (Manim,
-for the layout auditor) are installed.
+A draft made by the agent also has `"ai": {"model": "...", "tool": "...", ...}`.
+A leading `python` runs with the same interpreter as `seal.py`, so run `create`
+where Manim is installed (the layout auditor needs it).
 
-## What a seal contains (format 0.1)
+## What a seal contains (format 0.2)
 
 | Field | Content |
 |---|---|
 | `seal_version`, `fictitious` | Format version, and whether the lesson or its profile is a demo |
-| `lesson` | `id`, `title`, `language`, `format`, the `files` with their SHA-256, and a `digest` over the files plus the profile |
-| `curriculum` | `objective_id`, `objective` and `source`: the reference the lesson covers |
-| `sources` | Where each piece of content comes from, with its license |
+| `lesson` | `id`, `title`, `language`, `format` and the `files` with their SHA-256 |
+| `curriculum`, `sources` | The objective it covers, and where each piece comes from, with its license |
+| `ai` | The model and tool that drafted it, or `null` when a person wrote it |
 | `cultural_profile` | The profile's `id`, `version`, `status`, `fictitious`, `path` and SHA-256 |
-| `audits` | For each auditor: the command, the SHA-256 of the auditor program, exit code, result, errors and warnings, and when it ran |
-| `approval` | `pending`, or `approved` with `role`, `approved_at`, the `digest` that was approved, and optional `name` and `note` |
+| `audits` | For each auditor: command, auditor SHA-256, exit code, verdict, errors, warnings, time |
+| `approval` | `pending`, or `approved` with `role`, date, the `digest` of what was approved, and optionally `video`, `signer`, `signature`, `name`, `note` |
+| `record_sha256` | Hash of the whole record |
 
 Text files are hashed with line endings normalized to LF, so a seal made on
-Windows still verifies on Linux.
+Windows verifies on Linux.
 
 ## What a seal does not do
 
-Be careful about what you claim with it:
-
-- **It is not a cryptographic signature.** Format 0.1 is an integrity and
-  traceability record. Anyone with write access to the repository can edit a
-  seal and its hashes together. Until seals are signed (it is on the
-  [roadmap](../README.md)), the protection is the Git history and the
-  institution's review of changes.
-- **It does not hash the rendered video.** It covers the files the video is
-  made from. The video can be regenerated from them.
-- **`verify` does not re-run the auditors.** It checks that they ran, that they
-  passed, and whether the auditor program has changed since (a warning, so you
-  know to run `create` again).
-- **`approve` records a role, not an identity.** The seal does not
-  authenticate the person who ran it. The name is optional by design: a seal
-  is public, and a teacher may not want theirs in it.
+- **The hash alone does not stop a determined forger.** Someone with write access
+  can rewrite a seal and its hashes; only a signature from a key on your list
+  cannot be remade. Unsigned seals are never publishable.
+- **It does not know who is behind a key.** Adding a person to the list, and
+  taking them off, is the institution's process.
+- **It does not judge the lesson.** It records that auditors ran and that a person
+  signed; it cannot tell whether that person watched carefully.
+- **It does not stop anyone from uploading another file.** Publishing tools must
+  run `verify --production --video`.
 
 ---
 
@@ -148,29 +142,24 @@ Be careful about what you claim with it:
 
 Cada lección de Amauta viaja con un **sello**: un archivo JSON que dice qué
 archivos la forman, qué objetivo del currículo cubre, con qué perfil cultural se
-hizo, qué auditores automáticos pasó y qué persona aprobó *exactamente ese
-contenido*.
-
-```bash
-python seal/seal.py create  examples/fractions/valle-ejemplo/manifest.json
-python seal/seal.py approve examples/fractions/valle-ejemplo/seal.json --role teacher
-python seal/seal.py verify  examples/fractions/valle-ejemplo/seal.json
-```
+hizo, qué modelo escribió el borrador (si hubo uno), qué auditores pasó y qué
+persona aprobó *exactamente eso*. Los comandos están arriba.
 
 `verify` da dos veredictos separados:
 
-- **INTEGRITY** (integridad): ¿todo sigue siendo lo que se selló? Un solo byte
-  cambiado la rompe.
+- **INTEGRITY** (integridad): ¿todo sigue siendo lo que se selló?
 - **PUBLISHABLE** (publicable): ¿puede llegar a los estudiantes? Hace falta que
-  la integridad esté intacta, que todos los auditores hayan pasado, que una
-  persona haya aprobado exactamente este contenido, que el perfil cultural esté
-  aprobado y que nada esté marcado como ficticio.
+  la integridad esté intacta; que hayan pasado los auditores requeridos (guion,
+  cuentas y, en video, diseño), con el mismo código que el tuyo y sobre estos
+  archivos; que el perfil esté aprobado y su consentimiento siga vigente; que nada
+  sea ficticio; y que la aprobación nombre el video y esté **firmada por alguien de
+  tu lista de revisores**.
 
-Los ejemplos de este repositorio salen **intactos pero no publicables, a
-propósito**: su perfil es inventado y la «aprobación» es una demostración con
-rol `demo-reviewer`, sin ninguna persona real.
+La lista de revisores (`seal/allowed_signers`) la tiene la institución, no el
+sello. Los ejemplos del repositorio salen **intactos pero no publicables, a
+propósito**.
 
-**Lo que el sello no hace:** no es una firma criptográfica (quien pueda
-escribir en el repositorio podría editar el sello y sus hashes juntos; la firma
-está en la hoja de ruta), no calcula el hash del video ya renderizado, no vuelve
-a correr los auditores al verificar, y registra un rol, no una identidad.
+**Lo que el sello no hace:** el hash por sí solo no detiene a quien quiera
+falsificar (solo la firma), no sabe quién está detrás de una llave, no juzga si
+la lección es buena y no impide que alguien suba otro archivo: la herramienta que
+publica debe correr `verify --production --video`.

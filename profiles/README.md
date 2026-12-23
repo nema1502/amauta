@@ -36,14 +36,14 @@ made from them can never say it is publishable.
 | `summary` | no | A short description. If present it cannot be empty |
 | `version` | yes | `1.2.3` style. Change it whenever the content changes |
 | `status` | yes | `draft`, `in_review` or `approved` |
-| `license` | yes | `CC BY 4.0`, `CC BY-SA 4.0` or `CC0 1.0` |
+| `license` | yes | `CC BY 4.0`, `CC BY-SA 4.0`, `CC0 1.0`, or `community-terms` with the conditions written in `license_terms` |
 | `languages` | yes | List of `{code, name, role}`. `role` is `instruction`, `narration` or `subtitles`; at least one must be `instruction` |
 | `curriculum` | yes | `level`, `framework` and optional `notes`: the regionalized curriculum this profile adapts |
 | `places`, `festivals`, `crops` | yes | Lists of items with a `name` and optional `note` (festivals may add `when`). May be empty |
 | `ways_of_explaining` | yes | At least one sentence on how people here explain things |
 | `everyday_examples` | yes | At least one: `id`, `tags`, `description`, plus the plain-text fields a lesson needs (see below) |
-| `avoid` | yes | List of `{topic, reason, keywords}`: what lessons must not use, and the words that reveal it |
-| `consent` | yes | `{statement}`: how the community agreed to this being published |
+| `avoid` | yes | List of `{topic, reason, keywords}`: what lessons must not use, and the words that reveal it. A keyword matches the start of a word, so `muert` also catches «muertes» |
+| `consent` | yes | `{statement, scope, expires, withdrawn}`: how the community agreed, to which uses, until when (`YYYY-MM-DD` or empty) and whether it was withdrawn |
 | `sources` | yes | List of `{type, description}`. `type` is `interview`, `workshop`, `document`, `observation` or `invented` |
 | `review` | yes | List of `{role, date, decision}` with `date` as `YYYY-MM-DD` and `decision` as `approved`, `changes_requested` or `commented` |
 
@@ -80,8 +80,15 @@ mathematics does not change.
 | Status | What it requires |
 |---|---|
 | `draft` | Only a valid structure. Lessons must not be produced from it |
-| `in_review` | A non-empty `consent.statement` and at least one source |
-| `approved` | Everything above, plus: the latest review from a **teacher** is `approved`; the latest review from a **community role** (`community_member`, `community_authority` or `language_speaker`) is `approved`; no role has an open `changes_requested`; and, for a real profile, at least one source that is not `invented` |
+| `in_review` | A non-empty `consent.statement` and `consent.scope`, and at least one source |
+| `approved` | Everything above, plus: the latest review from a **teacher** is `approved`; the latest review from a **community role** (`community_member`, `community_authority` or `language_speaker`) is `approved`; no role has an open `changes_requested`; the consent has not expired or been withdrawn; and, for a real profile, at least one source that is not `invented` |
+
+**Consent can be taken back.** Set `consent.withdrawn` to the date and the
+profile stops being usable: the agent refuses to draft from it, and lessons
+already made from it stop being publishable. An expired `consent.expires` does
+the same. Under `community-terms`, the conditions in `license_terms` apply to
+the profile instead of a Creative Commons license; agree with the community
+whether lessons made from it may be shared, and write it there.
 
 Two privacy rules apply to every status. An email address anywhere in a
 profile is an **error**, because profiles are public and must not hold
@@ -118,7 +125,10 @@ Do not start from the files. Start from the people:
 
 1. Talk with the teachers and with members of the community, and write down
    what they say in their own words.
-2. Agree with them what may be published. Write that down in `consent.statement`.
+2. Agree with them what may be published and for which uses. Write that down in
+   `consent.statement` and `consent.scope`, with an expiry date if they want one.
+   An open license such as CC BY cannot be taken back once someone has copied the
+   file: explain that before they choose it.
 3. Fill in the file with them, mark `fictitious` as `false`, and list how each
    part was gathered in `sources`.
 4. Ask a teacher and a community member to review it, and record each review.
@@ -144,8 +154,12 @@ comprobar.
   **inventados para mostrar el formato**. No describen a ninguna comunidad real
   y no deben usarse con un colegio.
 - Un perfil solo puede ser `approved` si tiene una declaración de
-  consentimiento, al menos una fuente, la aprobación de un profesor **y** la de
-  alguien de la comunidad, y ningún cambio pendiente.
+  consentimiento con su alcance, al menos una fuente, la aprobación de un
+  profesor **y** la de alguien de la comunidad, y ningún cambio pendiente.
+- El consentimiento puede vencer (`expires`) o retirarse (`withdrawn`): desde
+  ese día el agente no usa el perfil y sus lecciones dejan de ser publicables.
+  La comunidad puede usar sus propias condiciones (`community-terms`) en vez de
+  una licencia Creative Commons, que no se puede revocar para las copias ya hechas.
 - Un correo electrónico dentro de un perfil es un error: los perfiles son
   públicos y no llevan datos personales.
 - El validador no puede saber si el consentimiento es real. Eso lo respalda el

@@ -23,7 +23,9 @@ def approved_real_profile():
     profile = read_json("profiles/valle-ejemplo/profile.json")
     profile["fictitious"] = False
     profile["status"] = "approved"
-    profile["consent"] = {"statement": "Acta de la reunión comunal que autoriza publicar este perfil."}
+    profile["consent"] = {"statement": "Acta de la reunión comunal que autoriza publicar este perfil.",
+                          "scope": "Lecciones publicadas en abierto.",
+                          "expires": "2029-12-31", "withdrawn": ""}
     profile["sources"] = [{"type": "workshop", "description": "Taller con docentes y la comunidad."}]
     profile["review"] = [
         {"role": "teacher", "date": "2026-03-01", "decision": "approved"},

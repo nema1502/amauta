@@ -1,4 +1,5 @@
 import copy
+import datetime
 import unittest
 
 from helpers import approved_real_profile, load_module, read_json
@@ -137,6 +138,39 @@ class Governance(unittest.TestCase):
         profile["review"][0]["date"] = "2026-13-45"
         errors = validate.validate(profile).errors
         self.assertTrue(any("date" in e for e in errors))
+
+
+class Consent(unittest.TestCase):
+    """A community can limit, end or keep the terms of its consent."""
+
+    def errors(self, profile, **options):
+        return " | ".join(validate.validate(profile, **options).errors)
+
+    def test_an_approved_profile_says_what_the_consent_covers(self):
+        profile = approved_real_profile()
+        del profile["consent"]["scope"]
+        self.assertIn("consent.scope", self.errors(profile))
+
+    def test_withdrawn_consent_stops_approval(self):
+        profile = approved_real_profile()
+        profile["consent"]["withdrawn"] = "2026-05-01"
+        self.assertIn("withdrew", self.errors(profile))
+
+    def test_expired_consent_stops_approval(self):
+        profile = approved_real_profile()
+        self.assertIn("expired", self.errors(profile, today=datetime.date(2030, 6, 1)))
+
+    def test_consent_dates_must_be_real_dates(self):
+        profile = approved_real_profile()
+        profile["consent"]["expires"] = "next year"
+        self.assertIn("consent.expires", self.errors(profile))
+
+    def test_a_community_may_keep_its_own_terms(self):
+        profile = approved_real_profile()
+        profile["license"] = "community-terms"
+        self.assertIn("license_terms", self.errors(profile))
+        profile["license_terms"] = "Solo para uso en las aulas de la comunidad."
+        self.assertEqual(validate.validate(profile).errors, [])
 
 
 if __name__ == "__main__":

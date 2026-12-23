@@ -1,0 +1,4 @@
+# Your reviewers' public keys, one per line. `verify` reads this file from your
+# copy, never from a seal. See README.md.
+#
+# teacher-1 namespaces="amauta-seal" ssh-ed25519 AAAA...

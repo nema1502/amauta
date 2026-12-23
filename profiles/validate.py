@@ -6,7 +6,8 @@ language, curriculum adaptations, places, festivals, crops and ways of
 explaining. Teachers and community members write and review it; the lesson
 agent only reads it. This script checks the structure and enforces the
 governance rules: a profile can only be `approved` when a teacher AND a
-community member have approved it and there is a consent statement.
+community member have approved it, with a consent statement that says what it
+covers and that has neither expired nor been withdrawn.
 
 Standard library only.
 
@@ -27,7 +28,9 @@ from pathlib import Path
 
 PROFILE_VERSION = "0.1"
 STATUSES = ("draft", "in_review", "approved")
-LICENSES = ("CC BY 4.0", "CC BY-SA 4.0", "CC0 1.0")
+# Creative Commons licences cannot be revoked. A community that does not want
+# that can keep its profile under its own terms, written in `license_terms`.
+LICENSES = ("CC BY 4.0", "CC BY-SA 4.0", "CC0 1.0", "community-terms")
 LANGUAGE_ROLES = ("instruction", "narration", "subtitles")
 REVIEW_ROLES = ("teacher", "community_member", "community_authority",
                 "language_speaker", "curriculum_specialist")
@@ -37,7 +40,8 @@ SOURCE_TYPES = ("interview", "workshop", "document", "observation", "invented")
 
 KNOWN_KEYS = {
     "profile_version", "id", "fictitious", "name", "summary", "version",
-    "status", "license", "languages", "curriculum", "places", "festivals",
+    "status", "license", "license_terms", "languages", "curriculum", "places",
+    "festivals",
     "crops", "ways_of_explaining", "everyday_examples", "avoid", "consent",
     "sources", "review",
 }
@@ -128,8 +132,27 @@ def _latest_reviews(reviews):
     return {role: rv for role, (_, rv) in latest.items()}
 
 
-def validate(data):
-    """Check a parsed profile. Returns a Result with errors and warnings."""
+def consent_problem(data, today=None):
+    """Why the community's consent no longer holds, or None."""
+    consent = data.get("consent") if isinstance(data, dict) else None
+    if not isinstance(consent, dict):
+        return None   # validate() reports the missing section
+    today = today or datetime.date.today()
+    withdrawn = consent.get("withdrawn")
+    if withdrawn:
+        return f"the community withdrew its consent on {withdrawn}"
+    expires = consent.get("expires")
+    if expires and _valid_date(expires) and datetime.date.fromisoformat(expires) < today:
+        return f"the community's consent expired on {expires}"
+    return None
+
+
+def validate(data, today=None, check_dates=True):
+    """Check a parsed profile. Returns a Result with errors and warnings.
+
+    With check_dates=False, expiry and withdrawal are left to the caller (the
+    seal reports them as reasons not to publish, not as a broken profile).
+    """
     r = Result()
     if not isinstance(data, dict):
         r.error("", "the profile must be a JSON object")
@@ -154,6 +177,8 @@ def validate(data):
         r.error("status", f"must be one of: {', '.join(STATUSES)}")
     if data.get("license") not in LICENSES:
         r.error("license", f"must be one of: {', '.join(LICENSES)}")
+    if data.get("license") == "community-terms":
+        _text(r, data, "license_terms")
     for key in data:
         if key not in KNOWN_KEYS and not key.startswith("x_"):
             r.warn(key, 'unknown field (use an "x_" prefix for your own fields)')
@@ -230,6 +255,10 @@ def validate(data):
         r.error("consent", 'required, must be an object with a "statement" text')
     else:
         consent_text = consent["statement"].strip()
+        for key in ("expires", "withdrawn"):
+            value = consent.get(key, "")
+            if value and not _valid_date(value):
+                r.error(f"consent.{key}", "must be empty or a date written YYYY-MM-DD")
 
     sources = _list(r, data, "sources")
     real_sources = 0
@@ -264,11 +293,18 @@ def validate(data):
             r.error("consent.statement",
                     f'a profile in "{status}" needs a statement of how the '
                     "community consented to publishing it")
+        elif not _is_text(consent.get("scope")):
+            r.error("consent.scope",
+                    f'a profile in "{status}" needs to say what the consent '
+                    "covers, for example school lessons only or open publication")
         if not sources:
             r.error("sources", f'a profile in "{status}" needs at least one source')
         elif not fictitious and real_sources == 0:
             r.error("sources", "a real profile cannot rest only on invented sources")
     if status == "approved":
+        problem = consent_problem(data, today) if check_dates else None
+        if problem:
+            r.error("consent", problem)
         latest = _latest_reviews(reviews)
         blocking = sorted(role for role, rv in latest.items()
                           if rv.get("decision") == "changes_requested")

@@ -1,27 +1,31 @@
 #!/usr/bin/env python3
 """Amauta seal (sello): the record that travels with every lesson.
 
-A seal says which files make up a lesson, which curriculum objective it
-covers, which cultural profile it was made from, which automatic auditors it
-passed and which person approved exactly that content.
+A seal says which files make up a lesson, which curriculum objective it covers,
+which cultural profile it was made from, which model drafted it (if any), which
+automatic auditors it passed and which person approved exactly that.
 
     python seal/seal.py create  examples/fractions/valle-ejemplo/manifest.json
-    python seal/seal.py approve examples/fractions/valle-ejemplo/seal.json --role teacher
-    python seal/seal.py verify  examples/fractions/valle-ejemplo/seal.json
+    python seal/seal.py approve path/to/seal.json --role teacher \\
+        --video lesson.mp4 --key ~/.ssh/id_ed25519 --signer teacher-1
+    python seal/seal.py verify  path/to/seal.json --video lesson.mp4
 
 `verify` reports two separate things:
 
-  INTEGRITY    do the files, the profile and the approval still match what was
-               sealed? A single changed byte breaks it.
-  PUBLISHABLE  may this lesson go to students? It needs intact integrity,
-               passed auditors, a person's approval of exactly this content, an
-               approved profile, and nothing marked fictitious.
+  INTEGRITY    does everything still match what was sealed? The files, the
+               profile, the record itself and, when signed, the signature.
+  PUBLISHABLE  may this lesson go to students? It needs intact integrity, the
+               required auditors passed by the same auditor code as yours, an
+               approved profile with consent still in force, nothing marked
+               fictitious, and an approval of exactly this record and video,
+               signed by someone on your list of authorized reviewers.
 
-Format 0.1 is a traceability and integrity record, NOT a cryptographic
-signature: anyone with write access to the repository can edit a seal and its
-hashes together. Signing seals is on the roadmap.
+The record hash catches casual or accidental edits; only the signature stops
+someone who rewrites a seal on purpose. The list of authorized reviewers is
+yours (`--signers`, by default `seal/allowed_signers`), never taken from the
+seal. Verifying a seal runs none of its commands.
 
-Standard library only.
+Standard library only; signatures use OpenSSH's `ssh-keygen -Y`.
 """
 
 import argparse
@@ -31,11 +35,27 @@ import importlib.util
 import json
 import re
 import shlex
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
-SEAL_VERSION = "0.1"
+SEAL_VERSION = "0.2"
+SIGNING_NAMESPACE = "amauta-seal"
+REPO = Path(__file__).resolve().parent.parent
+AUDITOR_ROOT = REPO      # where your copy of the auditors lives
+DEFAULT_SIGNERS = Path(__file__).resolve().parent / "allowed_signers"
+
+# The auditors this repository ships, and which ones each format needs.
+AUDITORS = {
+    "script": "engine/auditor/auditar_guion.py",
+    "numbers": "engine/auditor/auditar_numeros.py",
+    "layout": "engine/auditor/auditar.py",
+}
+REQUIRED_AUDITS = {"vertical-capsule": ("script", "numbers", "layout")}
+DEFAULT_REQUIRED = ("script", "numbers")
+
 # Text files are hashed with line endings normalised to LF, so a seal made on
 # Windows (where git may check files out with CRLF) still verifies on Linux.
 TEXT_SUFFIXES = {".py", ".md", ".json", ".txt", ".yml", ".yaml", ".svg",
@@ -52,8 +72,38 @@ def sha256_file(path):
     return hashlib.sha256(data).hexdigest()
 
 
+def canonical(value):
+    """One byte string for one JSON value, identical on every machine."""
+    return json.dumps(value, sort_keys=True, ensure_ascii=False,
+                      separators=(",", ":")).encode("utf-8")
+
+
+def digest(value):
+    return hashlib.sha256(canonical(value)).hexdigest()
+
+
+def content_of(seal):
+    """What a person approves: the whole record except the approval itself."""
+    return {k: v for k, v in seal.items()
+            if k not in ("approval", "record_sha256")}
+
+
+def record_digest(seal):
+    return digest({k: v for k, v in seal.items() if k != "record_sha256"})
+
+
+def signed_payload(seal, approval):
+    stated = {k: v for k, v in approval.items() if k != "signature"}
+    return canonical({"content": content_of(seal), "approval": stated})
+
+
+def today_utc():
+    return datetime.datetime.now(datetime.timezone.utc).date()
+
+
 def now_utc():
-    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.datetime.now(datetime.timezone.utc).strftime(
+        "%Y-%m-%dT%H:%M:%SZ")
 
 
 def read_json(path):
@@ -66,29 +116,57 @@ def write_json(path, data):
         f.write(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
+def write_seal(path, seal):
+    seal["record_sha256"] = record_digest(seal)
+    write_json(path, seal)
+
+
 def load_profile_validator():
-    path = Path(__file__).resolve().parent.parent / "profiles" / "validate.py"
+    path = REPO / "profiles" / "validate.py"
     spec = importlib.util.spec_from_file_location("amauta_profile_validate", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-def lesson_digest(files, profile_sha):
-    """One hash for the whole lesson: its files plus the profile it used.
-
-    A person's approval is bound to this digest, so approving means approving
-    exactly these files with exactly this profile.
-    """
-    h = hashlib.sha256()
-    for entry in sorted(files, key=lambda e: e["path"]):
-        h.update(f"file\0{entry['path']}\0{entry['sha256']}\n".encode("utf-8"))
-    h.update(f"profile\0{profile_sha}\n".encode("utf-8"))
-    return h.hexdigest()
-
-
 def _rel(path):
     return str(path).replace("\\", "/")
+
+
+# ------------------------------------------------------------- signatures --
+def _ssh_keygen(args, payload):
+    return subprocess.run(["ssh-keygen", *args], input=payload,
+                          capture_output=True)
+
+
+def ssh_sign(payload, key):
+    if shutil.which("ssh-keygen") is None:
+        raise SystemExit("signing needs ssh-keygen (part of OpenSSH)")
+    proc = _ssh_keygen(["-Y", "sign", "-f", str(key),
+                        "-n", SIGNING_NAMESPACE], payload)
+    if proc.returncode != 0 or b"BEGIN SSH SIGNATURE" not in proc.stdout:
+        raise SystemExit("could not sign: "
+                         + proc.stderr.decode(errors="replace").strip())
+    return proc.stdout.decode("ascii").replace("\r\n", "\n")
+
+
+def ssh_check(payload, signature, signer, signers):
+    """'valid', 'unauthorized', 'invalid' or 'unavailable'."""
+    if shutil.which("ssh-keygen") is None:
+        return "unavailable"
+    with tempfile.TemporaryDirectory() as tmp:
+        sig = Path(tmp, "approval.sig")
+        sig.write_bytes(signature.encode("utf-8"))
+        matches = _ssh_keygen(["-Y", "check-novalidate",
+                               "-n", SIGNING_NAMESPACE, "-s", str(sig)], payload)
+        if matches.returncode != 0:
+            return "invalid"
+        if not Path(signers).is_file():
+            return "unauthorized"
+        allowed = _ssh_keygen(["-Y", "verify", "-f", str(signers),
+                               "-I", signer, "-n", SIGNING_NAMESPACE,
+                               "-s", str(sig)], payload)
+        return "valid" if allowed.returncode == 0 else "unauthorized"
 
 
 # ----------------------------------------------------------------- audits --
@@ -133,6 +211,22 @@ def run_audit(audit, root):
 MANIFEST_TEXT = ("id", "title", "language", "format", "profile")
 
 
+def _ai_record(ai):
+    """Which model drafted the lesson, or None when a person wrote it."""
+    if ai is None:
+        return None
+    if not (isinstance(ai, dict) and all(
+            isinstance(ai.get(k), str) and ai[k].strip()
+            for k in ("model", "tool"))):
+        raise SystemExit("manifest: 'ai' needs the model and the tool used")
+    record = {"model": ai["model"], "tool": ai["tool"]}
+    if isinstance(ai.get("attempts"), int):
+        record["attempts"] = ai["attempts"]
+    if isinstance(ai.get("prompt_sha256"), str):
+        record["prompt_sha256"] = ai["prompt_sha256"]
+    return record
+
+
 def create(manifest_path, out=None, skip_audits=False, log=print):
     manifest_path = Path(manifest_path).resolve()
     base = manifest_path.parent
@@ -152,6 +246,7 @@ def create(manifest_path, out=None, skip_audits=False, log=print):
         raise SystemExit("manifest: 'sources' must be a list")
     if not isinstance(manifest.get("audits"), list):
         raise SystemExit("manifest: 'audits' must be a list")
+    ai = _ai_record(manifest.get("ai"))
 
     root_rel = manifest.get("root", ".")
     root = (base / root_rel).resolve()
@@ -167,7 +262,7 @@ def create(manifest_path, out=None, skip_audits=False, log=print):
     if not profile_path.is_file():
         raise SystemExit(f"manifest: profile not found: {manifest['profile']}")
     profile = read_json(profile_path)
-    result = load_profile_validator().validate(profile)
+    result = load_profile_validator().validate(profile, check_dates=False)
     if result.errors:
         raise SystemExit("the cultural profile is invalid:\n  " + "\n  ".join(result.errors))
     profile_sha = sha256_file(profile_path)
@@ -191,10 +286,10 @@ def create(manifest_path, out=None, skip_audits=False, log=print):
             "language": manifest["language"],
             "format": manifest["format"],
             "files": files,
-            "digest": lesson_digest(files, profile_sha),
         },
         "curriculum": {k: curriculum[k] for k in ("objective_id", "objective", "source")},
         "sources": manifest["sources"],
+        "ai": ai,
         "cultural_profile": {
             "id": profile["id"],
             "version": profile["version"],
@@ -209,7 +304,7 @@ def create(manifest_path, out=None, skip_audits=False, log=print):
         "created_at": now_utc(),
     }
     out = Path(out).resolve() if out else base / "seal.json"
-    write_json(out, seal)
+    write_seal(out, seal)
     return out
 
 
@@ -241,6 +336,16 @@ class Report:
         return self.intact and not self.blockers
 
 
+def _has_float(value):
+    if isinstance(value, float):
+        return True
+    if isinstance(value, dict):
+        return any(_has_float(v) for v in value.values())
+    if isinstance(value, list):
+        return any(_has_float(v) for v in value)
+    return False
+
+
 def structure_problems(seal):
     if not isinstance(seal, dict):
         return ["the seal must be a JSON object"]
@@ -249,6 +354,10 @@ def structure_problems(seal):
         problems.append(f'seal_version must be "{SEAL_VERSION}"')
     if not isinstance(seal.get("fictitious"), bool):
         problems.append("fictitious must be true or false")
+    if not isinstance(seal.get("record_sha256"), str):
+        problems.append("record_sha256 is missing")
+    if _has_float(seal):
+        problems.append("numbers in a seal must be whole numbers")
 
     def section(name, keys):
         value = seal.get(name)
@@ -260,7 +369,7 @@ def structure_problems(seal):
                 problems.append(f"{name}.{key} is missing")
         return value
 
-    lesson = section("lesson", ("id", "title", "files", "digest"))
+    lesson = section("lesson", ("id", "title", "format", "files"))
     section("curriculum", ("objective_id", "objective", "source"))
     section("cultural_profile", ("id", "version", "status", "fictitious", "path", "sha256"))
     if not isinstance(lesson.get("files"), list) or not lesson.get("files"):
@@ -272,16 +381,119 @@ def structure_problems(seal):
                 break
     if not isinstance(seal.get("sources"), list):
         problems.append("sources must be a list")
-    if not isinstance(seal.get("audits"), list):
-        problems.append("audits must be a list")
+    if not (isinstance(seal.get("audits"), list)
+            and all(isinstance(a, dict) for a in seal.get("audits", []))):
+        problems.append("audits must be a list of records")
+    if seal.get("ai") is not None and not isinstance(seal.get("ai"), dict):
+        problems.append("ai must be null or an object")
     approval = seal.get("approval")
     if not (isinstance(approval, dict) and approval.get("status") in ("pending", "approved")):
         problems.append('approval.status must be "pending" or "approved"')
     return problems
 
 
-def check(seal, base):
-    """Verify a parsed seal against the files next to it."""
+def _audit_problem(audit, ours, seal, base, root):
+    """Why a passing audit does not count, or None."""
+    tool = _rel(audit.get("tool") or "")
+    if not tool.endswith(ours):
+        return f"was not run with {ours}"
+    if audit.get("tool_sha256") != sha256_file(AUDITOR_ROOT / ours):
+        return "ran with a different auditor than yours: re-create the seal"
+    if audit.get("verdict") != "APROBADO":
+        return "left no verdict, so there is nothing to show it looked"
+    try:
+        tokens = shlex.split(audit.get("command", ""))
+    except ValueError:
+        return "has a command that cannot be read"
+    after = tokens[tokens.index(audit["tool"]) + 1:] if audit["tool"] in tokens else []
+    sealed = {(base / entry["path"]).resolve() for entry in seal["lesson"]["files"]}
+    if not after or (root / after[0]).resolve() not in sealed:
+        return "did not look at the sealed files"
+    if audit["name"] in ("script", "layout"):
+        profile = (base / seal["cultural_profile"]["path"]).resolve()
+        given = after[after.index("--perfil") + 1:][:1] if "--perfil" in after else []
+        if not given or (root / given[0]).resolve() != profile:
+            return "did not check the avoid list of this lesson's profile"
+    return None
+
+
+def _check_audits(r, seal, base, root):
+    for audit in seal["audits"]:
+        name = audit.get("name", "?")
+        summary = audit.get("summary", "")
+        if audit.get("passed") is not True:
+            r.block(f"audit {name} did not pass: {summary}")
+            continue
+        ours = AUDITORS.get(name)
+        if ours is None:
+            r.warn(f"audit {name}: {summary}  (not one of the standard auditors)")
+            continue
+        problem = _audit_problem(audit, ours, seal, base, root)
+        if problem:
+            r.block(f"audit {name} {problem}")
+        else:
+            r.ok(f"audit {name}: {summary}  (same auditor as yours)")
+    present = {a.get("name") for a in seal["audits"]}
+    format_name = seal["lesson"].get("format")
+    for name in REQUIRED_AUDITS.get(format_name, DEFAULT_REQUIRED):
+        if name not in present:
+            r.block(f"the required '{name}' audit is missing")
+
+
+def _check_approval(r, seal, signers, video, need_video):
+    approval = seal["approval"]
+    bound = approval.get("video") if isinstance(approval.get("video"), dict) else None
+    if approval["status"] == "pending":
+        r.block("no person has approved this content yet")
+        return
+    who = approval.get("role", "?")
+    if not (isinstance(approval.get("role"), str) and approval["role"].strip()
+            and approval.get("approved_at")):
+        r.fail("approval: needs a role and a date")
+    elif approval.get("digest") != digest(content_of(seal)):
+        r.fail("approval is stale: the record changed after it was approved")
+    else:
+        r.ok(f"approval: {who} on {approval['approved_at']}")
+
+    signature = approval.get("signature")
+    signer = approval.get("signer")
+    if not (signature and signer):
+        r.block("the approval is not signed by an authorized reviewer")
+    else:
+        state = ssh_check(signed_payload(seal, approval), signature, signer, signers)
+        if state == "valid":
+            r.ok(f"signature: {signer} is on your list of reviewers")
+        elif state == "invalid":
+            r.fail("the signature does not match this record")
+        elif state == "unauthorized":
+            r.block(f'signed by "{signer}", who is not on your list of reviewers')
+        else:
+            r.block("cannot check the signature: ssh-keygen is not installed")
+
+    if bound is None:
+        if seal["lesson"].get("format") == "vertical-capsule":
+            r.block("the approval does not name the video that was reviewed")
+    elif video is None:
+        missing = (f"video {bound.get('name')} was approved but not checked here "
+                   "(add --video)")
+        (r.block if need_video else r.warn)(missing)
+    if video is not None:
+        if bound is None:
+            r.warn("no video was approved, so there is nothing to compare")
+        elif not Path(video).is_file():
+            r.fail(f"video not found: {video}")
+        elif sha256_file(video) != bound.get("sha256"):
+            r.fail("this is not the video that was approved")
+        else:
+            r.ok("video: the exact file that was approved")
+
+
+def check(seal, base, signers=None, video=None, today=None, need_video=False):
+    """Verify a parsed seal against the files next to it.
+
+    With `need_video`, as before publishing, the approved file itself has to be
+    checked: an approval of one video says nothing about another.
+    """
     r = Report()
     problems = structure_problems(seal)
     if problems:
@@ -289,11 +501,12 @@ def check(seal, base):
             r.fail(f"structure: {p}")
         return r
     r.ok("structure is valid")
+    if seal["record_sha256"] != record_digest(seal):
+        r.fail("the seal itself was edited after it was written")
+    else:
+        r.ok(f"seal record  sha256 {seal['record_sha256'][:12]}")
 
-    root = (base / seal.get("root", ".")).resolve()
-    lesson = seal["lesson"]
-
-    for entry in lesson["files"]:
+    for entry in seal["lesson"]["files"]:
         path = base / entry["path"]
         if not path.is_file():
             r.fail(f"file {entry['path']}: missing")
@@ -304,67 +517,33 @@ def check(seal, base):
 
     cp = seal["cultural_profile"]
     profile_path = base / cp["path"]
-    profile_sha = None
     if not profile_path.is_file():
         r.fail(f"profile {cp['path']}: missing")
+    elif sha256_file(profile_path) != cp["sha256"]:
+        r.fail(f"profile {cp['id']}: changed since it was sealed (hash differs)")
     else:
-        profile_sha = sha256_file(profile_path)
-        if profile_sha != cp["sha256"]:
-            r.fail(f"profile {cp['id']}: changed since it was sealed (hash differs)")
+        validator = load_profile_validator()
+        data = read_json(profile_path)
+        result = validator.validate(data, check_dates=False)
+        tags = [data.get("status", "?")] + (["fictitious"] if data.get("fictitious") else [])
+        if result.errors:
+            for e in result.errors:
+                r.fail(f"profile {cp['id']}: {e}")
         else:
-            data = read_json(profile_path)
-            result = load_profile_validator().validate(data)
-            tags = [data.get("status", "?")] + (["fictitious"] if data.get("fictitious") else [])
-            if result.errors:
-                for e in result.errors:
-                    r.fail(f"profile {cp['id']}: {e}")
-            else:
-                r.ok(f"profile {cp['id']} v{data.get('version')} "
-                     f"[{', '.join(tags)}]  hash matches and it validates")
-            if data.get("status") != "approved":
-                r.block(f'profile "{cp["id"]}" is {data.get("status")}, not approved')
-            if data.get("fictitious") is True:
-                r.block(f'profile "{cp["id"]}" is fictitious (a demo)')
-
-    if profile_sha is not None:
-        if lesson_digest(lesson["files"], cp["sha256"]) != lesson["digest"]:
-            r.fail("lesson digest does not match its files and profile")
-        else:
-            r.ok("lesson digest matches")
+            r.ok(f"profile {cp['id']} v{data.get('version')} "
+                 f"[{', '.join(tags)}]  hash matches and it validates")
+        if data.get("status") != "approved":
+            r.block(f'profile "{cp["id"]}" is {data.get("status")}, not approved')
+        if data.get("fictitious") is True:
+            r.block(f'profile "{cp["id"]}" is fictitious (a demo)')
+        consent = validator.consent_problem(data, today or today_utc())
+        if consent:
+            r.block(f'profile "{cp["id"]}": {consent}')
 
     if seal["fictitious"]:
         r.block("the seal is marked fictitious (a demo)")
-
-    for audit in seal["audits"]:
-        name = audit.get("name", "?")
-        summary = audit.get("summary", "")
-        if audit.get("passed") is True:
-            tool = audit.get("tool")
-            tool_path = (root / tool) if tool else None
-            if tool_path is None or not tool_path.is_file():
-                r.warn(f"audit {name}: {summary}  (auditor file not found, cannot compare)")
-            elif sha256_file(tool_path) != audit.get("tool_sha256"):
-                r.warn(f"audit {name}: {summary}  (the auditor changed since; re-run it)")
-            else:
-                r.ok(f"audit {name}: {summary}  (auditor unchanged)")
-        else:
-            r.block(f"audit {name} did not pass: {summary}")
-    if not seal["audits"]:
-        r.block("no auditor ran on this lesson")
-
-    approval = seal["approval"]
-    if approval["status"] == "pending":
-        r.block("no person has approved this content yet")
-    else:
-        who = approval.get("role", "?")
-        if not (isinstance(approval.get("role"), str) and approval["role"].strip()
-                and approval.get("approved_at")):
-            r.fail("approval: needs a role and a date")
-        elif approval.get("digest") != lesson["digest"]:
-            r.fail("approval is stale: the content changed after it was approved")
-        else:
-            r.ok(f"approval: {who} on {approval['approved_at']} "
-                 "(approved content = current content)")
+    _check_audits(r, seal, base, (base / seal.get("root", ".")).resolve())
+    _check_approval(r, seal, signers or DEFAULT_SIGNERS, video, need_video)
     return r
 
 
@@ -373,8 +552,13 @@ def print_report(seal, report, path):
     if isinstance(seal, dict) and isinstance(seal.get("lesson"), dict):
         lesson = seal["lesson"]
         print(f"  lesson     {lesson.get('id')}  \"{lesson.get('title')}\"")
-        curriculum = seal.get("curriculum", {})
+        curriculum = seal.get("curriculum") or {}
         print(f"  objective  {curriculum.get('objective_id')}")
+        ai = seal.get("ai")
+        if isinstance(ai, dict):
+            print(f"  drafted by {ai.get('model')} with {ai.get('tool')}")
+        else:
+            print("  drafted by a person (no AI model recorded)")
     print()
     for level, text in report.lines:
         print(f"  {level:<5}  {text}")
@@ -389,7 +573,8 @@ def print_report(seal, report, path):
 
 
 # ---------------------------------------------------------------- approve --
-def approve(seal_path, role, name=None, note=None):
+def approve(seal_path, role, name=None, note=None, video=None, key=None,
+            signer=None):
     seal_path = Path(seal_path).resolve()
     seal = read_json(seal_path)
     report = check(seal, seal_path.parent)
@@ -403,18 +588,29 @@ def approve(seal_path, role, name=None, note=None):
                          f"(not passed: {', '.join(failed) or 'none ran'})")
     if not role.strip():
         raise SystemExit("--role is required: say who is approving")
+    if key and not (signer and signer.strip()):
+        raise SystemExit("--signer is required with --key: your id on the list "
+                         "of reviewers")
     approval = {
         "status": "approved",
         "role": role.strip(),
-        "approved_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
-        "digest": seal["lesson"]["digest"],
+        "approved_at": today_utc().isoformat(),
+        "digest": digest(content_of(seal)),
     }
     if name:
         approval["name"] = name.strip()
     if note:
         approval["note"] = note.strip()
+    if video:
+        if not Path(video).is_file():
+            raise SystemExit(f"video not found: {video}")
+        approval["video"] = {"name": Path(video).name,
+                             "sha256": sha256_file(video)}
+    if key:
+        approval["signer"] = signer.strip()
+        approval["signature"] = ssh_sign(signed_payload(seal, approval), key)
     seal["approval"] = approval
-    write_json(seal_path, seal)
+    write_seal(seal_path, seal)
     return seal_path
 
 
@@ -434,21 +630,34 @@ def main(argv=None):
     p.add_argument("--role", required=True, help="who approves, e.g. teacher")
     p.add_argument("--name", help="optional: their name, only if they agree to it")
     p.add_argument("--note", help="optional: a short note")
+    p.add_argument("--video", help="the video that was watched and approved")
+    p.add_argument("--key", help="SSH private key that signs the approval")
+    p.add_argument("--signer", help="your id on the list of authorized reviewers")
 
     p = sub.add_parser("verify", help="check a seal against the files next to it")
     p.add_argument("seal")
+    p.add_argument("--video", help="also check this is the approved video")
+    p.add_argument("--signers", help="your list of authorized reviewers "
+                                     "(default: seal/allowed_signers)")
     p.add_argument("--production", action="store_true",
-                   help="also exit 1 when the lesson is not publishable")
+                   help="for a publishing step: needs --video for a video lesson "
+                        "and exits 1 unless the lesson is publishable")
 
     args = ap.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
 
     if args.command == "create":
         out = create(args.manifest, out=args.out, skip_audits=args.skip_audits)
         print(f"seal written: {out}")
         return 0
     if args.command == "approve":
-        out = approve(args.seal, args.role, args.name, args.note)
+        out = approve(args.seal, args.role, args.name, args.note, args.video,
+                      args.key, args.signer)
         print(f"approval recorded in {out}")
+        if not args.key:
+            print("unsigned: it will not be publishable until an authorized "
+                  "reviewer signs it (--key and --signer)")
         return 0
 
     seal_path = Path(args.seal).resolve()
@@ -457,7 +666,8 @@ def main(argv=None):
     except (OSError, json.JSONDecodeError) as exc:
         print(f"cannot read the seal: {exc}", file=sys.stderr)
         return 1
-    report = check(seal, seal_path.parent)
+    report = check(seal, seal_path.parent, signers=args.signers,
+                   video=args.video, need_video=args.production)
     print_report(seal, report, args.seal)
     if not report.intact:
         return 1

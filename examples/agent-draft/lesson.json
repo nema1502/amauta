@@ -1,0 +1,79 @@
+{
+  "capsule_version": "0.1",
+  "draft": true,
+  "title": "Fracciones: partes iguales",
+  "subject": "Matemática · Fracciones",
+  "beats": [
+    {
+      "kind": "anchor",
+      "lines": [
+        "En la fiesta de la cosecha,",
+        "se reparten tortas grandes."
+      ],
+      "visual": {
+        "type": "whole"
+      },
+      "below": "Cuatro familias se reparten",
+      "key": "¿Cómo se divide la torta?"
+    },
+    {
+      "kind": "idea",
+      "lines": [
+        "La torta es un todo,",
+        "se divide en partes iguales."
+      ],
+      "visual": {
+        "type": "pie",
+        "parts": 4,
+        "shaded": 1
+      },
+      "below": "Una parte de la torta",
+      "key": "Una fracción es una parte"
+    },
+    {
+      "kind": "example",
+      "lines": [
+        "Una familia recibe",
+        "una parte de la torta."
+      ],
+      "visual": {
+        "type": "pie",
+        "parts": 4,
+        "shaded": 1
+      },
+      "below": "1/4 de la torta",
+      "key": "Una parte es 1/4"
+    },
+    {
+      "kind": "check",
+      "lines": [
+        "¿2/4 y 1/2 son",
+        "la misma cantidad?"
+      ],
+      "visual": {
+        "type": "compare",
+        "parts": 4,
+        "shaded": 2,
+        "other_parts": 2,
+        "other_shaded": 1
+      },
+      "below": "",
+      "key": "",
+      "answer": "sí"
+    },
+    {
+      "kind": "close",
+      "lines": [
+        "Una fracción es",
+        "partes iguales de un todo."
+      ]
+    }
+  ],
+  "generated_by": {
+    "model": "qwen3:4b",
+    "tool": "studio/agent.py",
+    "attempts": 1,
+    "prompt_sha256": "ca2b42595b89f198890ce7a5c2ad52b4b44a063049db7423d1a9ca8e3d7c7989",
+    "date": "2026-12-23"
+  }
+}

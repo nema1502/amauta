@@ -1,0 +1,109 @@
+{
+  "seal_version": "0.2",
+  "fictitious": true,
+  "lesson": {
+    "id": "agent-draft-fractions",
+    "title": "Fracciones: partes iguales",
+    "language": "es",
+    "format": "vertical-capsule",
+    "files": [
+      {
+        "path": "lesson.json",
+        "sha256": "58affe1f261f3bddb2840902a22d804d190c225c302ea2459fdc7e57b6488a28"
+      },
+      {
+        "path": "script.md",
+        "sha256": "72ffd89353543f69e7dffafcba51836982696bda01a64871618ba675508e0dcf"
+      },
+      {
+        "path": "scene.py",
+        "sha256": "3ca2a507f553f35ec50f7c0fb8819c6b8c88ae85d48d9e1d9f4aa2508c619a4c"
+      },
+      {
+        "path": "../../studio/capsule.py",
+        "sha256": "eda0f3c6f3517eb7ae33edfbf49a64bdc0f2bc673313419d847dd5f9a579ea81"
+      },
+      {
+        "path": "../../studio/capsule_scene.py",
+        "sha256": "feb93e12e82b8bf9f56982160e9e04ec8c16eedf11acd80678a448acb6ef742c"
+      },
+      {
+        "path": "../../engine/comun/estilo.py",
+        "sha256": "337749621de210cf5558f524241f0e4126a2881453a94b3fb41eab7f5c82beb2"
+      }
+    ]
+  },
+  "curriculum": {
+    "objective_id": "EJEMPLO-MAT-FRACCIONES-01",
+    "objective": "Reconocer una fracción como partes iguales de un todo y ver que 2/4 y 1/2 son la misma cantidad.",
+    "source": "Referencia inventada para el ejemplo."
+  },
+  "sources": [
+    {
+      "type": "generated",
+      "description": "Borrador escrito por el modelo qwen3:4b con studio/agent.py a partir del perfil valle-ejemplo v0.1.0. Necesita revisión humana.",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "ai": {
+    "model": "qwen3:4b",
+    "tool": "studio/agent.py",
+    "attempts": 1,
+    "prompt_sha256": "ca2b42595b89f198890ce7a5c2ad52b4b44a063049db7423d1a9ca8e3d7c7989"
+  },
+  "cultural_profile": {
+    "id": "valle-ejemplo",
+    "version": "0.1.0",
+    "status": "draft",
+    "fictitious": true,
+    "path": "../../profiles/valle-ejemplo/profile.json",
+    "sha256": "315bb1142a1666f4691653cba00700d85e98ab9ba69adbecb1632a9035f57c67"
+  },
+  "root": "../..",
+  "audits": [
+    {
+      "name": "script",
+      "command": "python engine/auditor/auditar_guion.py examples/agent-draft/script.md --perfil profiles/valle-ejemplo/profile.json",
+      "tool": "engine/auditor/auditar_guion.py",
+      "tool_sha256": "3b532b28923cdc62e8cbad976e8505e2c7c267c6a76ee76fde007b0d72d7cda8",
+      "exit_code": 1,
+      "passed": false,
+      "ran_at": "2026-12-23T19:10:50Z",
+      "verdict": "RECHAZADO",
+      "errors": 7,
+      "warnings": 0,
+      "summary": "RECHAZADO: 7 errores, 0 avisos"
+    },
+    {
+      "name": "numbers",
+      "command": "python engine/auditor/auditar_numeros.py examples/agent-draft/script.md",
+      "tool": "engine/auditor/auditar_numeros.py",
+      "tool_sha256": "73818cbc40d4a4eab7fdbad3692198c09ef28bca4a7465e59f5c039431d5fd73",
+      "exit_code": 0,
+      "passed": true,
+      "ran_at": "2026-12-23T19:10:50Z",
+      "verdict": "APROBADO",
+      "errors": 0,
+      "warnings": 0,
+      "summary": "APROBADO: 0 errores, 0 avisos"
+    },
+    {
+      "name": "layout",
+      "command": "python engine/auditor/auditar.py examples/agent-draft/scene.py Capsule --perfil profiles/valle-ejemplo/profile.json",
+      "tool": "engine/auditor/auditar.py",
+      "tool_sha256": "99d4928346232b23be23400b8c37bc8491127277026b00de787489ca2c8d87cd",
+      "exit_code": 0,
+      "passed": true,
+      "ran_at": "2026-12-23T19:11:43Z",
+      "verdict": "APROBADO",
+      "errors": 0,
+      "warnings": 0,
+      "summary": "APROBADO: 0 errores, 0 avisos"
+    }
+  ],
+  "approval": {
+    "status": "pending"
+  },
+  "created_at": "2026-12-23T19:11:43Z",
+  "record_sha256": "7b28ea3da632ef93dfe2d39e18f5e8a22d1a8c4822c8ee3e832ab5e6004454a7"
+}

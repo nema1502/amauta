@@ -1,0 +1,49 @@
+{
+  "id": "agent-draft-fractions",
+  "title": "Fracciones: partes iguales",
+  "language": "es",
+  "format": "vertical-capsule",
+  "fictitious": true,
+  "profile": "../../profiles/valle-ejemplo/profile.json",
+  "root": "../..",
+  "curriculum": {
+    "objective_id": "EJEMPLO-MAT-FRACCIONES-01",
+    "objective": "Reconocer una fracción como partes iguales de un todo y ver que 2/4 y 1/2 son la misma cantidad.",
+    "source": "Referencia inventada para el ejemplo."
+  },
+  "sources": [
+    {
+      "type": "generated",
+      "description": "Borrador escrito por el modelo qwen3:4b con studio/agent.py a partir del perfil valle-ejemplo v0.1.0. Necesita revisión humana.",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "ai": {
+    "model": "qwen3:4b",
+    "tool": "studio/agent.py",
+    "attempts": 1,
+    "prompt_sha256": "ca2b42595b89f198890ce7a5c2ad52b4b44a063049db7423d1a9ca8e3d7c7989"
+  },
+  "files": [
+    "lesson.json",
+    "script.md",
+    "scene.py",
+    "../../studio/capsule.py",
+    "../../studio/capsule_scene.py",
+    "../../engine/comun/estilo.py"
+  ],
+  "audits": [
+    {
+      "name": "script",
+      "command": "python engine/auditor/auditar_guion.py examples/agent-draft/script.md --perfil profiles/valle-ejemplo/profile.json"
+    },
+    {
+      "name": "numbers",
+      "command": "python engine/auditor/auditar_numeros.py examples/agent-draft/script.md"
+    },
+    {
+      "name": "layout",
+      "command": "python engine/auditor/auditar.py examples/agent-draft/scene.py Capsule --perfil profiles/valle-ejemplo/profile.json"
+    }
+  ]
+}

@@ -68,6 +68,11 @@ class Capsule(unittest.TestCase):
                                        "y otras tantas de nuevo " * 2]
         self.assertIn("demasiado texto", capsule.validate(lesson)[0])
 
+    def test_the_pause_asks_a_question(self):
+        lesson = copy.deepcopy(SAMPLE)
+        lesson["beats"][3]["lines"] = ["Son veinte papas."]
+        self.assertIn("pregunta", capsule.validate(lesson)[0])
+
     def test_a_drawing_cannot_shade_more_parts_than_it_has(self):
         lesson = copy.deepcopy(SAMPLE)
         lesson["beats"][0]["visual"] = {"type": "pie", "parts": 4, "shaded": 5}

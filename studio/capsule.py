@@ -179,6 +179,8 @@ def validate(lesson):
         if not bad and sum(len(wrap(line)) for line in lines) > rows:
             problems.append(f"{kind}: «lines» es demasiado texto para la "
                             "pantalla; escribe frases más cortas")
+        if kind == "check" and lines and not any("?" in str(line) for line in lines):
+            problems.append("check: «lines» debe ser una pregunta (¿...?)")
         if kind == "close":
             continue
         for name in ("below", "key", "answer"):

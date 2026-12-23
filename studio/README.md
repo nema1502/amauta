@@ -22,7 +22,7 @@ An unedited example of what it writes is in
 
 | Check | Sends the draft back when |
 |---|---|
-| Format | it is not exactly the five moments (anchor, idea, example, check, close), or the text would not fit a phone screen |
+| Format | it is not exactly the five moments (anchor, idea, example, check, close), the pause is not a question, or the text would not fit a phone screen |
 | Arithmetic | an equality is false (`1/2 + 1/4 = 2/6`), computed exactly with fractions |
 | Community | it uses a word from the profile's `avoid` list |
 | Grounding | it uses nothing from the profile: no place, festival, crop or everyday example |

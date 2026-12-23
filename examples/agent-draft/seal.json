@@ -21,7 +21,7 @@
       },
       {
         "path": "../../studio/capsule.py",
-        "sha256": "eda0f3c6f3517eb7ae33edfbf49a64bdc0f2bc673313419d847dd5f9a579ea81"
+        "sha256": "f76090784861f949e816ead477602621f8eb71027f074c273fe6a49afcace779"
       },
       {
         "path": "../../studio/capsule_scene.py",
@@ -68,7 +68,7 @@
       "tool_sha256": "3b532b28923cdc62e8cbad976e8505e2c7c267c6a76ee76fde007b0d72d7cda8",
       "exit_code": 1,
       "passed": false,
-      "ran_at": "2026-12-23T19:10:50Z",
+      "ran_at": "2026-12-23T19:34:17Z",
       "verdict": "RECHAZADO",
       "errors": 7,
       "warnings": 0,
@@ -81,7 +81,7 @@
       "tool_sha256": "73818cbc40d4a4eab7fdbad3692198c09ef28bca4a7465e59f5c039431d5fd73",
       "exit_code": 0,
       "passed": true,
-      "ran_at": "2026-12-23T19:10:50Z",
+      "ran_at": "2026-12-23T19:34:17Z",
       "verdict": "APROBADO",
       "errors": 0,
       "warnings": 0,
@@ -94,7 +94,7 @@
       "tool_sha256": "99d4928346232b23be23400b8c37bc8491127277026b00de787489ca2c8d87cd",
       "exit_code": 0,
       "passed": true,
-      "ran_at": "2026-12-23T19:11:43Z",
+      "ran_at": "2026-12-23T19:36:12Z",
       "verdict": "APROBADO",
       "errors": 0,
       "warnings": 0,
@@ -104,6 +104,6 @@
   "approval": {
     "status": "pending"
   },
-  "created_at": "2026-12-23T19:11:43Z",
-  "record_sha256": "7b28ea3da632ef93dfe2d39e18f5e8a22d1a8c4822c8ee3e832ab5e6004454a7"
+  "created_at": "2026-12-23T19:36:12Z",
+  "record_sha256": "e2dcd66b52351a7b2eb26716e0dfa3b4e84dc19a3291f5e2b31ed640bbd84740"
 }

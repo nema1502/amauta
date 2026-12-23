@@ -1,4 +1,4 @@
-"""Plantilla HORIZONTAL 16:9 — para presentaciones y video largo de YouTube.
+"""Plantilla HORIZONTAL 16:9 — para presentaciones de aula y video largo.
 
 Copiar este archivo, renombrar la clase y escribir las láminas.
 
@@ -163,7 +163,7 @@ class MiPresentacion(Scene):
         self.play(FadeIn(cierre[1], scale=1.1), run_time=0.9)
         self.wait(2.5)
 
-        parte = firma("tu serie · tu charla")
+        parte = firma("tu clase · tu tema")
         parte.move_to([0, -2.6, 0])
         self.play(FadeIn(parte), run_time=0.7)
         self.wait(2.5)

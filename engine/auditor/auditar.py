@@ -6,7 +6,7 @@ la guía de buenas prácticas:
 
   ERROR  - elemento fuera del cuadro (se corta en pantalla)
   ERROR  - dos textos encimados (solape > 25 % del área del menor)
-  AVISO  - elemento fuera de la zona segura (lo tapa la UI de TikTok/Reels)
+  AVISO  - elemento fuera de la zona segura (lo tapa la interfaz de la app de video)
   AVISO  - texto demasiado pequeño para leerse en celular
   AVISO  - contraste bajo entre el texto y el fondo
   AVISO  - DURACION_TOTAL descalibrada respecto a la duración real
@@ -51,7 +51,7 @@ from manim.utils.color import ManimColor  # noqa: E402
 # Estos valores son solo el arranque; calibrar_cuadro() los reemplaza.
 LIMITE_X = 4.5          # borde real del cuadro
 LIMITE_Y = 8.0
-SEGURO_X = 3.95         # zona segura (UI de TikTok/Reels)
+SEGURO_X = 3.95         # zona segura (interfaz de la app de video)
 SEGURO_Y_SUP = 7.0
 SEGURO_Y_INF = -6.3
 ALTURA_MIN_TEXTO = 0.23  # ~28 px en 1080x1920: menos ya no se lee en celular
@@ -67,8 +67,8 @@ ALTURA_MIN_PX_HORIZONTAL = 34
 def calibrar_cuadro():
     """Ajusta limites y zona segura al formato real de la escena.
 
-    Vertical (9:16) -> margenes de la UI de TikTok/Reels, que come mas abajo
-    (subtitulos y descripcion) que arriba.
+    Vertical (9:16) -> margenes de la interfaz de las apps de video vertical,
+    que come mas abajo (subtitulos y descripcion) que arriba.
     Horizontal (16:9) -> no hay UI de red social, pero si proyector: se deja
     un 7 % de aire parejo, porque los proyectores recortan bordes y porque en
     la diapositiva el video vive dentro de un marco.

@@ -1,102 +1,189 @@
-"""Verifica que un guion respondió LAS 7 PREGUNTAS antes de grabar.
+"""Verifica que el guion de una lección respondió la lista de revisión (7 preguntas).
 
-No juzga si la respuesta es buena — eso es humano. Lo que garantiza es que
-nadie las saltee sin darse cuenta, que es exactamente como se cuela un video
-con un gancho flojo: no porque alguien decidiera ignorar la lista, sino porque
-nadie la miró.
+No juzga si la respuesta es buena: eso lo hace una persona. Lo que garantiza es
+que nadie se salte la lista sin darse cuenta, que es como se cuela una lección
+floja: no porque alguien decidiera ignorarla, sino porque nadie la miró.
+
+El guion lleva una tabla bajo un encabezado "Lista de revisión", con una fila
+por pregunta: número, pregunta, veredicto (SÍ / NO / DUDOSO) y el porqué.
+
+Si se pasa el perfil cultural (--perfil), también revisa que el texto del guion
+no mencione nada de lo que la comunidad pidió evitar (campo `avoid[].keywords`
+del perfil). Es la regla "la cultura la decide la comunidad" hecha chequeo.
+Cada palabra clave coincide con el INICIO de una palabra («ceremonia» detecta
+«ceremonias»): las palabras clave muy cortas darían falsos positivos.
 
 Uso:
-    python auditor/auditar_guion.py mi_serie/guiones/02_mi_tema.md
-    python auditor/auditar_guion.py --todos
+    python auditor/auditar_guion.py guion.md
+    python auditor/auditar_guion.py guion.md --perfil perfiles/valle-ejemplo/profile.json
+
+Sale con código 1 si hay errores (un NO, una pregunta sin responder, o una
+palabra que el perfil pide evitar). DUDOSO es un aviso: una persona decide.
 """
 
 import argparse
+import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
-
-# El orden importa. Se busca por una palabra
-# clave de cada una, no por el texto exacto: así sobrevive a que se reescriba
-# la pregunta sin cambiar el sentido.
+# El orden importa. Cada pregunta se busca por una palabra clave de su
+# enunciado, no por el texto exacto: así sobrevive a que se reescriba la
+# pregunta sin cambiar el sentido.
 PREGUNTAS = [
-    ("se detendría",  "1 · ¿alguien se detendría? (el gancho)"),
-    ("haría clic",    "2 · ¿alguien haría clic? (título y portada)"),
-    ("vería",         "3 · ¿vería alguien el video? (retención)"),
-    ("comentar",      "4 · ¿querrán comentar?"),
-    ("satisfech",     "5 · ¿estarán satisfechos? (la promesa se cumple)"),
-    ("volverían",     "6 · ¿lo volverían a ver? (valor de guardado)"),
-    ("suscrib",       "7 · ¿se suscribirán? (razón concreta para volver)"),
+    ("objetivo",   "1 · ¿cubre un objetivo del currículo, citado con su referencia?"),
+    ("ancla",      "2 · ¿parte de algo que el estudiante ya vive? (el ancla)"),
+    ("perfil",     "3 · ¿habla desde el perfil cultural? (idioma, lugares, formas de explicar)"),
+    ("evita",      "4 · ¿respeta lo que el perfil pide evitar?"),
+    ("fuentes",    "5 · ¿cada dato y cada imagen tiene fuente y licencia?"),
+    ("pausa",      "6 · ¿tiene una pausa para comprobar que entendieron?"),
+    ("accesib",    "7 · ¿se entiende sin sonido y en una pantalla pequeña? (accesibilidad)"),
 ]
 
-VEREDICTOS = ("sí", "si", "no", "dudoso")
+VEREDICTOS = {"si": "SÍ", "no": "NO", "dudoso": "DUDOSO"}
+MIN_PORQUE = 40   # caracteres: un "porque sí" no cuenta como explicación
+
+# Para identificar una fila SIN número: la clave más específica primero, porque
+# las preguntas 3 y 4 comparten la palabra «perfil».
+ORDEN_CLAVES = ["evita", "objetivo", "ancla", "perfil", "fuentes", "pausa",
+                "accesib"]
 
 
-def seccion_7(texto):
-    """Devuelve el bloque de la sección de las 7 preguntas, o None."""
-    m = re.search(r"^##+\s*Las 7 preguntas.*?$(.*?)(?=^##\s|\Z)",
+def sin_acentos(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s)
+                   if unicodedata.category(c) != "Mn").lower()
+
+
+def veredicto_de(celda):
+    """SÍ / NO / DUDOSO si la celda es un veredicto (admite **negritas** y emojis)."""
+    solo_letras = re.sub(r"[^a-z]", "", sin_acentos(celda))
+    return VEREDICTOS.get(solo_letras)
+
+
+def partir_fila(linea):
+    """Celdas de una fila de tabla markdown, o None si no es una fila."""
+    linea = linea.strip()
+    if not (linea.startswith("|") and linea.endswith("|")):
+        return None
+    celdas = [c.strip() for c in linea.strip("|").split("|")]
+    if all(re.fullmatch(r":?-{3,}:?", c) for c in celdas if c):
+        return None   # la fila separadora |---|---|
+    return celdas
+
+
+def separar_lista(texto):
+    """(texto_del_guion, bloque_de_la_lista). La lista no cuenta como contenido."""
+    m = re.search(r"^##+\s*Lista de revisi[oó]n.*?$(.*?)(?=^##?\s|\Z)",
                   texto, re.M | re.S | re.I)
-    return m.group(1) if m else None
+    if not m:
+        return texto, None
+    cuerpo = texto[:m.start()] + texto[m.end():]
+    return cuerpo, m.group(1)
 
 
-def auditar(ruta):
-    texto = Path(ruta).read_text(encoding="utf-8")
-    fallos = []
-    bloque = seccion_7(texto)
-    if bloque is None:
-        return ["falta la sección '## Las 7 preguntas'"]
+def pregunta_de(celdas):
+    """Índice (0-6) de la pregunta que responde una fila, o None.
 
-    bajo = bloque.lower()
-    for clave, nombre in PREGUNTAS:
-        # la línea que menciona la pregunta
-        linea = next((l for l in bloque.splitlines() if clave in l.lower()), None)
-        if linea is None:
-            fallos.append(f"no está respondida la pregunta {nombre}")
+    Primero por el número de la primera celda; si no lo hay, por la palabra
+    clave del enunciado.
+    """
+    m = re.match(r"\s*(\d)\s*$", celdas[0])
+    if m and 1 <= int(m.group(1)) <= len(PREGUNTAS):
+        return int(m.group(1)) - 1
+    enunciado = sin_acentos(" ".join(celdas[:2]))
+    for clave in ORDEN_CLAVES:
+        if clave in enunciado:
+            return next(i for i, (k, _) in enumerate(PREGUNTAS) if k == clave)
+    return None
+
+
+def revisar_lista(bloque):
+    """Devuelve (errores, avisos) de la tabla de preguntas."""
+    errores, avisos = [], []
+    filas = [f for f in (partir_fila(l) for l in bloque.splitlines()) if f]
+    encontradas = {}
+    for celdas in filas:
+        i = pregunta_de(celdas)
+        if i is not None and i not in encontradas:
+            encontradas[i] = celdas
+
+    for i, (_, nombre) in enumerate(PREGUNTAS):
+        celdas = encontradas.get(i)
+        if celdas is None:
+            errores.append(f"no está respondida la pregunta {nombre}")
             continue
-        resto = linea.lower().split(clave, 1)[1]
-        if not any(v in resto for v in VEREDICTOS):
-            fallos.append(f"la pregunta {nombre} no tiene veredicto "
-                          f"(SÍ / NO / DUDOSO)")
-        elif len(linea.strip()) < 40:
-            fallos.append(f"la pregunta {nombre} tiene veredicto pero no "
-                          f"explica por qué (menos de 40 caracteres)")
+        pos = next((j for j, c in enumerate(celdas) if veredicto_de(c)), None)
+        if pos is None:
+            errores.append(f"la pregunta {nombre} no tiene veredicto "
+                           f"(SÍ / NO / DUDOSO)")
+            continue
+        veredicto = veredicto_de(celdas[pos])
+        porque = " ".join(celdas[pos + 1:]).strip()
+        if len(porque) < MIN_PORQUE:
+            errores.append(f"la pregunta {nombre} tiene veredicto pero no "
+                           f"explica por qué (menos de {MIN_PORQUE} caracteres)")
+        if veredicto == "NO":
+            errores.append(f"la pregunta {nombre} tiene un NO: la lección no "
+                           f"se produce todavía, se arregla el guion primero")
+        elif veredicto == "DUDOSO":
+            avisos.append(f"la pregunta {nombre} está en DUDOSO: una persona "
+                          f"debe decidirla antes de aprobar")
+    return errores, avisos
 
-    if "no" in bajo and re.search(r"\|\s*no\s*\|", bajo):
-        fallos.append("hay al menos un NO: el video no se graba todavía, "
-                      "se arregla el guion primero")
-    return fallos
+
+def palabras_a_evitar(ruta_perfil):
+    """[(tema, palabra_clave)] desde el perfil cultural."""
+    # utf-8-sig: los editores de Windows suelen guardar JSON con BOM
+    perfil = json.loads(Path(ruta_perfil).read_text(encoding="utf-8-sig"))
+    pares = []
+    for item in perfil.get("avoid", []):
+        for palabra in item.get("keywords", []):
+            pares.append((item.get("topic", "?"), palabra))
+    return pares
+
+
+def revisar_perfil(cuerpo, ruta_perfil):
+    """Errores si el guion nombra algo que el perfil pide evitar."""
+    errores = []
+    texto = sin_acentos(cuerpo)
+    for tema, palabra in palabras_a_evitar(ruta_perfil):
+        # coincide por PREFIJO de palabra: «ceremonia» detecta «ceremonias»
+        if re.search(r"\b" + re.escape(sin_acentos(palabra)), texto):
+            errores.append(f"el guion menciona «{palabra}», que el perfil pide "
+                           f"evitar ({tema})")
+    return errores
+
+
+def auditar(ruta, ruta_perfil=None):
+    """Devuelve (errores, avisos) para un guion."""
+    texto = Path(ruta).read_text(encoding="utf-8")
+    cuerpo, bloque = separar_lista(texto)
+    if bloque is None:
+        return ["falta la sección '## Lista de revisión (7 preguntas)'"], []
+    errores, avisos = revisar_lista(bloque)
+    if ruta_perfil:
+        errores += revisar_perfil(cuerpo, ruta_perfil)
+    return errores, avisos
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("guion", nargs="?")
-    ap.add_argument("--todos", action="store_true")
+    ap = argparse.ArgumentParser(description="Auditor de guion de lección")
+    ap.add_argument("guion", help="ruta del guion (.md)")
+    ap.add_argument("--perfil", help="perfil cultural (profile.json) contra el "
+                                     "que se revisa lo que debe evitarse")
     args = ap.parse_args()
 
-    rutas = (sorted(RAIZ.glob("*/guiones/*.md")) if args.todos
-             else [Path(args.guion)])
-    # planes de serie y plantillas no son videos: no se les exige la lista
-    NO_SON_VIDEOS = ("_PUBLICACION", "plan_de_serie", "plantilla")
-    rutas = [r for r in rutas
-             if not any(x in r.name for x in NO_SON_VIDEOS)]
-    if not rutas:
-        raise SystemExit("no encontré guiones")
-
-    total = 0
-    for r in rutas:
-        fallos = auditar(r)
-        total += len(fallos)
-        try:                    # un guion de prueba puede vivir fuera del repo
-            nombre = r.relative_to(RAIZ)
-        except ValueError:
-            nombre = r
-        print()
-        print(f"== {nombre} ==")
-        for f in fallos:
-            print(f"  [ERROR] {f}")
-        print(f"  -> {'RECHAZADO' if fallos else 'APROBADO'}: {len(fallos)} errores")
-    sys.exit(1 if total else 0)
+    errores, avisos = auditar(args.guion, args.perfil)
+    print()
+    print(f"== {Path(args.guion).name} ==")
+    for e in errores:
+        print(f"  [ERROR] {e}")
+    for a in avisos:
+        print(f"  [AVISO] {a}")
+    estado = "RECHAZADO" if errores else "APROBADO"
+    print(f"  -> {estado}: {len(errores)} errores, {len(avisos)} avisos")
+    sys.exit(1 if errores else 0)
 
 
 if __name__ == "__main__":

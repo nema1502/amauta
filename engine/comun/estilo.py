@@ -1,10 +1,13 @@
-﻿"""Tema visual compartido para todos los videos verticales (TikTok / Reels / Shorts).
+﻿"""Tema visual compartido por las cápsulas verticales (9:16, para celular).
 
 Canvas: 1080x1920 px mapeado a 9 x 16 unidades Manim.
 Zona segura: mantener contenido dentro de x en [-3.8, 3.8] e y en [-5.8, 6.5]
-(la UI de TikTok/Reels tapa la franja inferior y el borde derecho).
+(la interfaz de las apps de video vertical tapa la franja inferior y el borde
+derecho).
 """
 
+import os
+import sys
 from pathlib import Path
 
 from manim import *
@@ -17,21 +20,25 @@ ROJO = "#FF5C5C"
 AMARILLO = "#FFC94D"
 VIOLETA = "#A78BFA"
 
-FUENTE = "Segoe UI"
+# Segoe UI viene con Windows. En otros sistemas se usa la fuente sans-serif por
+# defecto; para fijar otra: AMAUTA_FUENTE="Nombre de la fuente".
+FUENTE = os.environ.get("AMAUTA_FUENTE") or (
+    "Segoe UI" if sys.platform == "win32" else "Sans")
 
 ANCHO_SEGURO = 7.6  # ancho maximo de cualquier linea de texto
 
 # ---------- Marca del estudio ----------
-# Isotipo: una N de un solo trazo, con hilo que entra por abajo-izquierda y
-# sale por arriba-derecha. Cada estudio ajusta estos valores en su propio tema.
+# Isotipo: una montaña de un solo trazo. El hilo entra llano por la izquierda,
+# sube a la cima y sale llano por la derecha. Cada estudio ajusta estos valores
+# en su propio tema.
 MARCA_COLOR = "#E0A030"     # color de acento de la marca, EXCLUSIVO (nunca contenido)
 MARCA_FONDO = "#0E1116"     # fondo de marca
 MARCA_NOMBRE = "amauta"     # palabra del logotipo
-REDES = "@tu_estudio"       # cambiar por las redes del estudio
+REDES = ""                  # usuario o redes que aparecen al cierre; vacío = no se muestran
 
 
 def isotipo(alto=1.0, color=MARCA_COLOR, grosor=None):
-    """Isotipo: la N de un solo trazo, con hilo de entrada y de salida.
+    """Isotipo: una montaña de un solo trazo, con hilo de entrada y de salida.
 
     El grosor se calcula proporcional al tamaño: Manim NO escala el trazo al
     hacer scale_to_fit_height, así que un grosor fijo convierte la marca
@@ -40,16 +47,15 @@ def isotipo(alto=1.0, color=MARCA_COLOR, grosor=None):
     if grosor is None:
         # el piso evita que la diagonal quede en 1 px y el antialiasing la lave
         grosor = max(3.0, alto * 4.5)
-    # fill_opacity=0 explicito: la N es un trazado ABIERTO y Manim lo rellenaria
-    # como si estuviera cerrado, convirtiendola en una mancha
+    # fill_opacity=0 explicito: la montaña es un trazado ABIERTO y Manim lo
+    # rellenaria como si estuviera cerrado, convirtiendola en una mancha
     hilo = VMobject(stroke_color=color, stroke_width=grosor, fill_opacity=0)
     hilo.set_points_as_corners([
         [-1.50, -0.90, 0],   # entra el hilo
-        [-0.75, -0.90, 0],
-        [-0.75, 0.90, 0],    # N
-        [0.75, -0.90, 0],
-        [0.75, 0.90, 0],
-        [1.50, 0.90, 0],     # sale transformado
+        [-0.80, -0.90, 0],
+        [0.00, 0.90, 0],     # cima
+        [0.80, -0.90, 0],
+        [1.50, -0.90, 0],    # sale el hilo
     ])
     hilo.scale_to_fit_height(alto)
     return hilo
@@ -67,7 +73,9 @@ def marca_agua(escena, color=MARCA_COLOR):
     """Firma discreta arriba a la izquierda, presente todo el video.
 
     Va arriba a proposito: la franja inferior y el borde derecho los tapa la
-    interfaz de TikTok/Reels. No resta segundos al gancho: una intro con logo quema los primeros segundos, que son los que deciden si el video se ve.
+    interfaz de las apps de video vertical. No resta segundos al inicio: una
+    intro con logo quema los primeros segundos, que son los que deciden si el
+    video se ve.
     """
     logo = logotipo(alto=0.42, color=color, color_texto=BLANCO)
     # NUNCA usar set_opacity() sobre el isotipo: activa tambien el relleno y lo
@@ -90,12 +98,15 @@ def marca_agua(escena, color=MARCA_COLOR):
 
 
 def firma(texto_parte, color=MARCA_COLOR):
-    """Bloque de cierre de marca: logotipo + serie + redes."""
+    """Bloque de cierre de marca: logotipo + tema de la pieza (+ redes si hay)."""
     logo = logotipo(alto=0.5, color=color, color_texto=BLANCO)
     parte = Text(texto_parte, font=FUENTE, weight=BOLD, font_size=28,
                  color=GRIS)
-    redes = Text(REDES, font=FUENTE, weight=BOLD, font_size=32, color=color)
-    return VGroup(logo, parte, redes).arrange(DOWN, buff=0.3)
+    bloque = VGroup(logo, parte)
+    if REDES:
+        bloque.add(Text(REDES, font=FUENTE, weight=BOLD, font_size=32,
+                        color=color))
+    return bloque.arrange(DOWN, buff=0.3)
 
 
 def configurar_vertical(color_fondo):
@@ -109,11 +120,11 @@ def configurar_vertical(color_fondo):
 
 
 def configurar_horizontal(color_fondo):
-    """Formato 16:9 (1920x1080, 30 fps) para el video largo de YouTube.
+    """Formato 16:9 (1920x1080, 30 fps) para el aula: proyector o televisor.
 
-    El corto vertical y el largo horizontal no son el mismo producto: el
+    La cápsula vertical y la clase horizontal no son el mismo producto: la
     vertical se ve con el pulgar encima y el pecho de la pantalla tapado por
-    la interfaz; el horizontal se ve entero, muchas veces en televisor. Por eso
+    la interfaz; la horizontal se ve entera, muchas veces proyectada. Por eso
     los helpers de marca (marca de agua, firma, barra de progreso) leen la
     orientacion del `config` en vez de llevar coordenadas clavadas.
     """
@@ -201,6 +212,9 @@ def texto(cadena, tamano=56, color=BLANCO, peso=BOLD, max_ancho=None):
     t = Text(cadena, font=FUENTE, font_size=tamano, color=color, weight=peso)
     t.tamano_efectivo = float(tamano)
     if t.width > max_ancho:
+        # el tamaño efectivo baja junto con el texto: si no, el auditor de
+        # legibilidad juzgaría el tamaño pedido y no el que se ve
+        t.tamano_efectivo *= max_ancho / t.width
         t.scale_to_fit_width(max_ancho)
     return t
 
@@ -272,9 +286,9 @@ RUTA_ICONOS = Path(__file__).resolve().parent / "iconos"
 def logo_svg(nombre, alto=1.6, color=None):
     """Logo SVG oficial (comun/logos/<nombre>.svg) escalado a `alto` unidades.
 
-    Si se pasa `color`, se recolorea (para los SVG monocromos). REGLA: todo asset nuevo se verifica visualmente con
-    `python auditor/probar_logos.py` ANTES de usarlo en una escena — los SVG
-    complejos pueden deformarse.
+    Si se pasa `color`, se recolorea (para los SVG monocromos). REGLA: todo
+    asset nuevo se verifica visualmente con `python auditor/probar_logos.py`
+    ANTES de usarlo en una escena — los SVG complejos pueden deformarse.
     """
     logo = SVGMobject(str(RUTA_LOGOS / f"{nombre}.svg"))
     logo.scale_to_fit_height(alto)

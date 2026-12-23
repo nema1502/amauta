@@ -1,0 +1,66 @@
+{
+  "profile_version": "0.1",
+  "id": "valle-ejemplo",
+  "fictitious": true,
+  "name": "Valle Ejemplo",
+  "summary": "Perfil inventado para mostrar el formato. No describe a ninguna comunidad real y no debe usarse para producir lecciones de un colegio.",
+  "version": "0.1.0",
+  "status": "draft",
+  "license": "CC BY 4.0",
+  "languages": [
+    { "code": "es", "name": "castellano", "role": "instruction" }
+  ],
+  "curriculum": {
+    "level": "Secundaria, primer año (ejemplo)",
+    "framework": "Completar con la referencia del currículo regionalizado de la institución.",
+    "notes": "En un perfil real, aquí se anotan las adaptaciones que la comunidad pidió al currículo."
+  },
+  "places": [
+    { "name": "la plaza del pueblo", "note": "Ahí se reparte la comida en las fiestas." },
+    { "name": "el río del valle", "note": "Se cruza a pie en época seca." }
+  ],
+  "festivals": [
+    {
+      "name": "la fiesta de la cosecha",
+      "when": "al terminar las lluvias",
+      "note": "Cada familia lleva algo y todo se reparte en la plaza."
+    }
+  ],
+  "crops": [
+    { "name": "maíz" },
+    { "name": "papa" },
+    { "name": "haba" }
+  ],
+  "ways_of_explaining": [
+    "Partir de lo que se reparte en la fiesta antes de usar números.",
+    "Medir con pasos y con el brazo antes que con la regla.",
+    "Hablar en plural: el reparto es de la comunidad, no de una sola persona."
+  ],
+  "everyday_examples": [
+    {
+      "id": "share-festival-food",
+      "tags": ["sharing", "fractions"],
+      "description": "Cuatro familias se reparten, en partes iguales, una torta grande en la fiesta de la cosecha.",
+      "setting": "la fiesta de la cosecha",
+      "shared_item": "una torta grande",
+      "shared_item_definite": "la torta",
+      "group_plural": "familias",
+      "group_singular": "familia"
+    }
+  ],
+  "avoid": [
+    {
+      "topic": "ceremonias y rituales usados como adorno",
+      "reason": "Lo sagrado no se usa como decoración ni como ejemplo suelto en una lección de matemática.",
+      "keywords": ["ceremonia", "ritual", "ofrenda"]
+    }
+  ],
+  "consent": { "statement": "" },
+  "sources": [
+    {
+      "type": "invented",
+      "description": "Contenido inventado para demostrar el formato; no proviene de ninguna comunidad."
+    }
+  ],
+  "review": []
+}

@@ -1,0 +1,66 @@
+{
+  "profile_version": "0.1",
+  "id": "puerto-ejemplo",
+  "fictitious": true,
+  "name": "Puerto Ejemplo",
+  "summary": "Perfil inventado para mostrar el formato. No describe a ninguna comunidad real y no debe usarse para producir lecciones de un colegio.",
+  "version": "0.1.0",
+  "status": "draft",
+  "license": "CC BY 4.0",
+  "languages": [
+    { "code": "es", "name": "castellano", "role": "instruction" }
+  ],
+  "curriculum": {
+    "level": "Secundaria, primer año (ejemplo)",
+    "framework": "Completar con la referencia del currículo regionalizado de la institución.",
+    "notes": "En un perfil real, aquí se anotan las adaptaciones que la comunidad pidió al currículo."
+  },
+  "places": [
+    { "name": "el muelle", "note": "Ahí llegan las barcas y se reparte lo que traen." },
+    { "name": "el mercado del pescado", "note": "Se abre muy temprano." }
+  ],
+  "festivals": [
+    {
+      "name": "la fiesta del puerto",
+      "when": "al terminar la temporada de pesca",
+      "note": "Las tripulaciones comparten la comida en el muelle."
+    }
+  ],
+  "crops": [
+    { "name": "yuca" },
+    { "name": "plátano" },
+    { "name": "coco" }
+  ],
+  "ways_of_explaining": [
+    "Partir del reparto en el muelle, cuando las tripulaciones vuelven.",
+    "Medir con brazadas y con cuerdas antes que con la regla.",
+    "Contar en voz alta y en grupo, como se cuenta lo que trae cada barca."
+  ],
+  "everyday_examples": [
+    {
+      "id": "share-festival-food",
+      "tags": ["sharing", "fractions"],
+      "description": "Cuatro tripulaciones se reparten, en partes iguales, un pan grande en la fiesta del puerto.",
+      "setting": "la fiesta del puerto",
+      "shared_item": "un pan grande",
+      "shared_item_definite": "el pan",
+      "group_plural": "tripulaciones",
+      "group_singular": "tripulación"
+    }
+  ],
+  "avoid": [
+    {
+      "topic": "naufragios y muertes en el mar usados como ejemplo",
+      "reason": "Muchas familias del puerto han perdido a alguien en el mar: su dolor no se usa como ejemplo de una lección.",
+      "keywords": ["naufrag", "ahog", "muerto"]
+    }
+  ],
+  "consent": { "statement": "" },
+  "sources": [
+    {
+      "type": "invented",
+      "description": "Contenido inventado para demostrar el formato; no proviene de ninguna comunidad."
+    }
+  ],
+  "review": []
+}

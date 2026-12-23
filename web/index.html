@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amauta · open AI lessons for public education</title>
+<meta name="description" content="One lesson told from two communities, and a seal you can try to break. An open-source AI lesson studio for public education.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./" aria-label="amauta">
+    <svg viewBox="0 0 48 30" aria-hidden="true"><path d="M2 26 H13 L24 4 L35 26 H46"/></svg>
+    <span>amauta</span>
+  </a>
+  <nav>
+    <a href="#watch"><span class="t-en">Watch</span><span class="t-es">Ver</span></a>
+    <a href="#seal"><span class="t-en">Break the seal</span><span class="t-es">Rompe el sello</span></a>
+    <a href="#draft"><span class="t-en">The agent</span><span class="t-es">El agente</span></a>
+    <a href="#how"><span class="t-en">How it works</span><span class="t-es">Cómo funciona</span></a>
+    <a href="https://github.com/nema1502/amauta">GitHub</a>
+    <button id="lang" type="button" aria-label="Cambiar idioma / change language">ES</button>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <h1>
+    <span class="t-en">An open AI lesson studio for public education.</span>
+    <span class="t-es">Un estudio abierto de clases con IA para la educación pública.</span>
+  </h1>
+  <p class="lead">
+    <span class="t-en">Lessons drafted with open-weight models, told from each community's own place and words, checked by rules that do not trust the AI, and published only when a person signs them.</span>
+    <span class="t-es">Clases redactadas con modelos de pesos abiertos, contadas desde el lugar y las palabras de cada comunidad, revisadas con reglas que no confían en la IA, y publicadas solo cuando una persona las firma.</span>
+  </p>
+  <p class="status">
+    <span class="t-en">Early stage. This page is built from the repository by CI: the videos are rendered and the seals verified on every change.</span>
+    <span class="t-es">Etapa inicial. Esta página la construye el CI desde el repositorio: en cada cambio se vuelven a generar los videos y a verificar los sellos.</span>
+    <span id="built" class="muted"></span>
+  </p>
+</section>
+
+<section id="watch">
+  <h2>
+    <span class="t-en">One lesson, two communities</span>
+    <span class="t-es">Una lección, dos comunidades</span>
+  </h2>
+  <p>
+    <span class="t-en">The same curriculum objective, fractions as equal parts, told from two cultural profiles. Both profiles are invented for the demo. The animation was written by hand; the words about place and people come from the profile.</span>
+    <span class="t-es">El mismo objetivo del currículo, las fracciones como partes iguales, contado desde dos perfiles culturales. Los dos perfiles son inventados para la demostración. La animación se escribió a mano; las palabras sobre el lugar y la gente salen del perfil.</span>
+  </p>
+  <div class="videos">
+    <figure>
+      <video data-video="valle-ejemplo" controls muted playsinline preload="metadata"></video>
+      <figcaption>
+        <strong>valle-ejemplo</strong>
+        <span class="t-en">A harvest festival: a large cake shared by four families.</span>
+        <span class="t-es">Una fiesta de la cosecha: una torta grande que se reparten cuatro familias.</span>
+      </figcaption>
+    </figure>
+    <figure>
+      <video data-video="puerto-ejemplo" controls muted playsinline preload="metadata"></video>
+      <figcaption>
+        <strong>puerto-ejemplo</strong>
+        <span class="t-en">A port festival: a large bread shared by four boat crews.</span>
+        <span class="t-es">Una fiesta del puerto: un pan grande que se reparten cuatro tripulaciones.</span>
+      </figcaption>
+    </figure>
+  </div>
+  <details class="t-en">
+    <summary>What the Spanish on screen says (valley version)</summary>
+    <ol>
+      <li>At the harvest festival, a large cake is shared.</li>
+      <li>We are 4 families. How do we share the cake?</li>
+      <li>4 EQUAL parts. Each family gets 1/4.</li>
+      <li>Two families put their parts together: 1/4 + 1/4 = 2/4, and 2/4 = 1/2, the same amount.</li>
+      <li>Pause, your turn: if the cake is cut into 8 equal parts, how many eighths make 1/2? Answer: 4/8 = 1/2.</li>
+      <li>With a fraction we count equal parts of a whole.</li>
+    </ol>
+  </details>
+</section>
+
+<section id="seal">
+  <h2>
+    <span class="t-en">Try to break the seal</span>
+    <span class="t-es">Intenta romper el sello</span>
+  </h2>
+  <p>
+    <span class="t-en">Every lesson carries a seal: its files, the objective, the cultural profile, the checks that ran and who approved it. Your browser is computing the fingerprints below right now. Change anything and watch.</span>
+    <span class="t-es">Cada lección lleva un sello: sus archivos, el objetivo, el perfil cultural, las revisiones que corrieron y quién la aprobó. Tu navegador está calculando las huellas en este momento. Cambia cualquier cosa y mira.</span>
+  </p>
+  <div class="tools">
+    <label><span class="t-en">File</span><span class="t-es">Archivo</span>
+      <select id="file"></select></label>
+    <button type="button" id="one-letter"><span class="t-en">Change one letter</span><span class="t-es">Cambiar una letra</span></button>
+    <button type="button" id="fake"><span class="t-en">Claim a ministry approved it</span><span class="t-es">Decir que lo aprobó un ministerio</span></button>
+    <button type="button" id="reset"><span class="t-en">Reset</span><span class="t-es">Restaurar</span></button>
+  </div>
+  <div class="lab">
+    <textarea id="editor" spellcheck="false" aria-label="Contenido del archivo sellado / sealed file content"></textarea>
+    <div class="verdict" aria-live="polite">
+      <p class="big">INTEGRITY: <span id="integrity">…</span></p>
+      <p class="big">PUBLISHABLE: <span id="publishable">…</span></p>
+      <ul id="checks"></ul>
+      <ul id="reasons" class="muted"></ul>
+    </div>
+  </div>
+  <p class="muted">
+    <span class="t-en">The demo is never publishable, on purpose: its profile is a draft and fictitious, and nobody signed it. A fingerprint only catches edits; what stops a deliberate forger is the signature of an authorized reviewer.</span>
+    <span class="t-es">La demostración nunca es publicable, a propósito: su perfil es un borrador ficticio y nadie la firmó. La huella solo detecta cambios; lo que frena a quien quiera falsificar es la firma de un revisor autorizado.</span>
+  </p>
+</section>
+
+<section id="draft">
+  <h2>
+    <span class="t-en">What the agent writes, before a person reviews it</span>
+    <span class="t-es">Lo que escribe el agente, antes de que una persona lo revise</span>
+  </h2>
+  <p>
+    <span class="t-en">Drafted by Qwen3 4B, an open-weight model, on a laptop CPU, from the valley profile. Nobody edited the text. The video is stamped as unreviewed, and its seal says why it is not a lesson yet.</span>
+    <span class="t-es">Lo redactó Qwen3 4B, un modelo de pesos abiertos, en el procesador de una laptop, a partir del perfil del valle. Nadie editó el texto. El video sale marcado como sin revisar y su sello dice por qué todavía no es una lección.</span>
+  </p>
+  <div class="draft">
+    <figure>
+      <video data-video="agent-draft" controls muted playsinline preload="metadata"></video>
+    </figure>
+    <div>
+      <h3><span class="t-en">What stops it</span><span class="t-es">Qué lo frena</span></h3>
+      <ul data-blockers="agent-draft"></ul>
+      <h3><span class="t-en">What a reviewer would still fix</span><span class="t-es">Lo que quien revise todavía corregiría</span></h3>
+      <p><span class="t-en">For example, an unfinished sentence (“Cuatro familias se reparten”) and an answer in lower case. The automatic checks cannot see that. A person can.</span><span class="t-es">Por ejemplo, una frase incompleta («Cuatro familias se reparten») y una respuesta en minúscula. Los controles automáticos no lo ven. Una persona, sí.</span></p>
+      <p><a href="https://github.com/nema1502/amauta/tree/master/examples/agent-draft"><span class="t-en">The files, the exact prompt and the seal</span><span class="t-es">Los archivos, el pedido exacto y el sello</span></a></p>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <h2>
+    <span class="t-en">How a lesson is made</span>
+    <span class="t-es">Cómo se hace una lección</span>
+  </h2>
+  <ol class="steps">
+    <li>
+      <h3><span class="t-en">The community writes its profile</span><span class="t-es">La comunidad escribe su perfil</span></h3>
+      <p><span class="t-en">Places, festivals, ways of explaining, and what must not be used. A teacher and a community member approve it, with consent that can expire or be withdrawn.</span><span class="t-es">Lugares, fiestas, formas de explicar y lo que no debe usarse. Lo aprueban un docente y alguien de la comunidad, con un consentimiento que puede vencer o retirarse.</span></p>
+    </li>
+    <li>
+      <h3><span class="t-en">A local model drafts</span><span class="t-es">Un modelo local redacta</span></h3>
+      <p><span class="t-en">An open-weight model on the institution's own machine. The profile does not leave it.</span><span class="t-es">Un modelo de pesos abiertos en la máquina de la institución. El perfil no sale de ahí.</span></p>
+    </li>
+    <li>
+      <h3><span class="t-en">Rules that do not trust the AI</span><span class="t-es">Reglas que no confían en la IA</span></h3>
+      <p><span class="t-en">Every equation is recalculated, the avoid list is checked on what appears on screen, and the layout is checked for a phone.</span><span class="t-es">Se rehace cada cuenta, se revisa la lista de evitar sobre lo que aparece en pantalla y que se lea en un celular.</span></p>
+    </li>
+    <li>
+      <h3><span class="t-en">A person decides</span><span class="t-es">Una persona decide</span></h3>
+      <p><span class="t-en">Seven review questions, then a signature over the exact video. Without it, nothing is publishable.</span><span class="t-es">Siete preguntas de revisión y una firma sobre el video exacto. Sin eso, nada es publicable.</span></p>
+    </li>
+  </ol>
+  <pre><code>python studio/agent.py --profile profiles/valle-ejemplo/profile.json \
+  --objective-id EJEMPLO-MAT-FRACCIONES-01 --source "Referencia inventada" \
+  --objective "Reconocer una fracción como partes iguales de un todo" \
+  --out drafts/fracciones</code></pre>
+  <p>
+    <span class="t-en">CI also runs the agent with an open model on a clean machine: see the <a href="https://github.com/nema1502/amauta/actions/workflows/studio.yml">studio runs</a>.</span>
+    <span class="t-es">El CI también corre el agente con un modelo abierto en una máquina limpia: mira las <a href="https://github.com/nema1502/amauta/actions/workflows/studio.yml">corridas de studio</a>.</span>
+  </p>
+</section>
+</main>
+
+<footer>
+  <span class="t-en">Code under MIT; lessons and cultural profiles under CC BY 4.0, or a community's own terms.</span>
+  <span class="t-es">Código con licencia MIT; lecciones y perfiles culturales con CC BY 4.0 o los términos propios de una comunidad.</span>
+  <a href="https://github.com/nema1502/amauta">github.com/nema1502/amauta</a>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

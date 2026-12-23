@@ -1,0 +1,71 @@
+:root {
+  --bg: #0c0a1a; --card: #15122a; --line: #2a2647; --text: #f5f7ff;
+  --muted: #9aa3b8; --teal: #5ee7df; --brand: #e0a030; --yellow: #ffc94d;
+  --ok: #3ddc84; --bad: #ff5c5c;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; }
+html[data-lang="en"] .t-es, html[data-lang="es"] .t-en { display: none; }
+
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  flex-wrap: wrap; padding: 14px clamp(16px, 4vw, 40px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.3rem;
+  color: var(--text); text-decoration: none; }
+.brand svg { width: 40px; height: 25px; fill: none; stroke: var(--brand); stroke-width: 3.2;
+  stroke-linecap: round; stroke-linejoin: round; }
+nav { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+nav a { color: var(--muted); text-decoration: none; }
+nav a:hover { color: var(--text); }
+button, select { font: inherit; background: var(--card); color: var(--text);
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+button:hover, select:hover { border-color: var(--teal); }
+
+main { max-width: 1020px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
+section { padding: 36px 0; border-bottom: 1px solid var(--line); }
+h1 { font-size: clamp(1.9rem, 4.6vw, 3rem); line-height: 1.15; margin: 0 0 14px; }
+h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin: 0 0 10px; }
+h3 { font-size: 1.05rem; margin: 0 0 4px; color: var(--teal); }
+.lead { font-size: 1.15rem; max-width: 46em; }
+.status { color: var(--yellow); }
+.muted { color: var(--muted); }
+
+.videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 320px));
+  gap: 22px; justify-content: center; margin: 20px 0; }
+figure { margin: 0; background: var(--card); border: 1px solid var(--line);
+  border-radius: 14px; overflow: hidden; }
+video { display: block; width: 100%; aspect-ratio: 9 / 16; background: #000; }
+figcaption { padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 2px; }
+details { color: var(--muted); }
+summary { cursor: pointer; }
+
+.draft { display: grid; grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); gap: 24px;
+  align-items: start; margin-top: 18px; }
+@media (max-width: 640px) { .draft { grid-template-columns: 1fr; justify-items: center; } }
+.draft h3 { margin-top: 14px; }
+.draft ul { padding-left: 18px; color: var(--bad); }
+.tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 14px 0; }
+.tools label { display: flex; gap: 8px; align-items: center; color: var(--muted); }
+.lab { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+@media (max-width: 760px) { .lab { grid-template-columns: 1fr; } }
+textarea { width: 100%; min-height: 420px; resize: vertical; background: #07060f;
+  color: #dfe4f5; border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+  font: 0.83rem/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; }
+.verdict { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.big { font-size: 1.25rem; font-weight: 800; margin: 0 0 6px; }
+.good { color: var(--ok); }
+.bad { color: var(--bad); }
+.verdict ul { padding-left: 0; list-style: none; margin: 10px 0 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+#reasons { list-style: disc; padding-left: 18px; }
+
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;
+  list-style: none; padding: 0; counter-reset: step; }
+.steps li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; counter-increment: step; }
+.steps li::before { content: counter(step); color: var(--brand); font-weight: 800; font-size: 1.4rem; }
+.steps p { margin: 0; color: var(--muted); }
+pre { background: #07060f; border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; }
+code { font: 0.85rem ui-monospace, "Cascadia Code", Consolas, monospace; }
+a { color: var(--teal); }
+footer { max-width: 1020px; margin: 0 auto; padding: 26px clamp(16px, 4vw, 32px) 40px;
+  color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }

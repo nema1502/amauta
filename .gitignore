@@ -20,3 +20,6 @@ venv/
 *.mp4
 *.wav
 *.mp3
+
+# Borradores del agente: no se publican hasta que una persona los apruebe
+drafts/

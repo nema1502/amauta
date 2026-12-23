@@ -1,0 +1,40 @@
+{
+  "capsule_version": "0.1",
+  "title": "Multiplicación: grupos iguales (muestra escrita a mano)",
+  "subject": "Matemática · Multiplicar",
+  "beats": [
+    {
+      "kind": "anchor",
+      "lines": ["En la fiesta de la cosecha,", "cada familia trae 4 papas."],
+      "visual": { "type": "groups", "groups": 3, "per_group": 4 },
+      "below": "Llegan 3 familias.",
+      "key": "¿Cuántas papas hay?"
+    },
+    {
+      "kind": "idea",
+      "lines": ["Son 3 grupos iguales,", "de 4 papas cada uno."],
+      "visual": { "type": "groups", "groups": 3, "per_group": 4 },
+      "below": "4 + 4 + 4 = 12",
+      "key": "3 × 4 = 12"
+    },
+    {
+      "kind": "example",
+      "lines": ["Si solo llegan 2 familias:"],
+      "visual": { "type": "groups", "groups": 2, "per_group": 4 },
+      "below": "4 + 4 = 8",
+      "key": "2 × 4 = 8"
+    },
+    {
+      "kind": "check",
+      "lines": ["¿Y si llegan 5 familias", "con 4 papas cada una?"],
+      "visual": { "type": "groups", "groups": 5, "per_group": 4 },
+      "below": "",
+      "key": "",
+      "answer": "5 × 4 = 20"
+    },
+    {
+      "kind": "close",
+      "lines": ["Multiplicar es", "sumar grupos IGUALES."]
+    }
+  ]
+}

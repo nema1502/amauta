@@ -1,0 +1,23 @@
+name: A mistake in a lesson / Un error en una lección
+description: Wrong maths, facts, language, or something a community would not accept. / Una cuenta, un dato, el idioma, o algo que una comunidad no aceptaría.
+title: "[lesson] "
+labels: ["bug"]
+body:
+  - type: input
+    id: lesson
+    attributes:
+      label: Which lesson / Qué lección
+      placeholder: examples/fractions/valle-ejemplo
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong, and where / Qué está mal y dónde
+      description: The second of the video or the line on screen helps. / Ayuda el segundo del video o la línea en pantalla.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: What would be right / Cómo debería ser

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem privately / Avisar de un problema de seguridad en privado
+    url: https://github.com/nema1502/amauta/security/advisories/new
+    about: Only the maintainer can read it. / Solo lo lee quien mantiene el proyecto.

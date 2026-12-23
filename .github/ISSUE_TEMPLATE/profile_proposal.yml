@@ -1,0 +1,39 @@
+name: Propose a cultural profile / Proponer un perfil cultural
+description: For a school or community that wants lessons told from its own place. / Para un colegio o comunidad que quiere clases contadas desde su lugar.
+title: "[profile] "
+labels: ["help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public. Do not write names, phone numbers, emails or anything about children.**
+        **Este issue es público. No escribas nombres, teléfonos, correos ni datos de niñas o niños.**
+
+        A profile is written and approved by the people it describes: a teacher **and** a member of the community. Read [profiles/](https://github.com/nema1502/amauta/tree/master/profiles) first.
+        Un perfil lo escriben y aprueban quienes describe: un docente **y** alguien de la comunidad.
+  - type: input
+    id: place
+    attributes:
+      label: Region or kind of school / Región o tipo de colegio
+      placeholder: For example, a rural school in the valleys / Por ejemplo, una escuela rural de los valles
+    validations:
+      required: true
+  - type: input
+    id: languages
+    attributes:
+      label: Languages of instruction / Idiomas de enseñanza
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who would write and review it (roles, no names) / Quiénes lo escribirían y revisarían (roles, sin nombres)
+    validations:
+      required: true
+  - type: textarea
+    id: consent
+    attributes:
+      label: How the community would give, limit and withdraw consent / Cómo daría, limitaría y retiraría su consentimiento la comunidad
+      description: Public under an open license, or kept under the community's own terms? / ¿Abierto con una licencia o bajo términos propios?
+    validations:
+      required: true

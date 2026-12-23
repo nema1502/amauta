@@ -1,0 +1,21 @@
+name: A bug in the tools / Un fallo en las herramientas
+description: Validator, auditors, seal, agent or renderer. / Validador, auditores, sello, agente o renderizador.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Command you ran and what happened / Comando que corriste y qué pasó
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected / Qué esperabas
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and Python version / Sistema y versión de Python
+    validations:
+      required: true

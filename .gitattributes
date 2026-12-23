@@ -1,0 +1,12 @@
+# One line ending everywhere. Seals hash text files, so a checkout on Windows
+# must not turn them into something else than a checkout on Linux.
+* text=auto eol=lf
+
+# Binary files: never touch them.
+*.gif binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.mp4 binary
+*.wav binary
+*.mp3 binary

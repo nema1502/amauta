@@ -1,0 +1,53 @@
+name: render
+
+# Renders the example lesson on a clean machine, so "it works on my laptop"
+# is not the only proof. The video is kept as a download for 14 days.
+
+on:
+  push:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  example-lesson:
+    name: render the example lesson
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: System libraries for Manim
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libcairo2-dev libpango1.0-dev pkg-config
+          fc-match Sans
+
+      - name: Install the engine's dependencies
+        run: pip install -r engine/requirements.txt
+
+      - name: Layout auditor, both versions
+        run: |
+          python engine/auditor/auditar.py examples/fractions/lesson.py FractionsValle
+          python engine/auditor/auditar.py examples/fractions/lesson.py FractionsPuerto
+
+      - name: Render
+        run: python -m manim render examples/fractions/lesson.py FractionsValle
+
+      - name: Check the video is 1080x1920 and 44.2 s
+        run: |
+          video=media/videos/lesson/1920p30/FractionsValle.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of csv=p=0 "$video" | tee probe.txt
+          grep -q '^1080,1920,44\.2' probe.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: FractionsValle
+          path: media/videos/lesson/1920p30/FractionsValle.mp4
+          retention-days: 14

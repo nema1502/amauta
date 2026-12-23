@@ -1,0 +1,53 @@
+name: checks
+
+on:
+  push:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  tools:
+    name: tools and seals (Python ${{ matrix.python }})
+    # Pinned, not "latest": the oldest Python we claim to support has to exist
+    # on the image.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate the cultural profiles
+        run: python profiles/validate.py profiles
+
+      - name: Verify the seals of the example lessons
+        run: |
+          python seal/seal.py verify examples/fractions/valle-ejemplo/seal.json
+          python seal/seal.py verify examples/fractions/puerto-ejemplo/seal.json
+
+      - name: The demo lessons must not be publishable
+        run: |
+          for lesson in valle-ejemplo puerto-ejemplo; do
+            if python seal/seal.py verify --production "examples/fractions/$lesson/seal.json" > /dev/null; then
+              echo "::error::$lesson came out publishable, but it is a fictitious demo"
+              exit 1
+            fi
+          done
+
+      - name: The script auditor accepts the example scripts
+        run: |
+          for lesson in valle puerto; do
+            python engine/auditor/auditar_guion.py "examples/fractions/$lesson-ejemplo/script.md" \
+              --perfil "profiles/$lesson-ejemplo/profile.json"
+          done

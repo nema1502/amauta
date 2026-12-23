@@ -1,5 +1,5 @@
 {
-  "seal_version": "0.1",
+  "seal_version": "0.2",
   "fictitious": true,
   "lesson": {
     "id": "fractions-valle-ejemplo",
@@ -9,14 +9,17 @@
     "files": [
       {
         "path": "../lesson.py",
-        "sha256": "c23a4a8143d8780f63880232e5ec03c9a842e6e5581fcc554c5502ef383700d1"
+        "sha256": "f018bc518f7379819ab8614610f776c18454e591cc835b229592d0004d8f46b3"
       },
       {
         "path": "script.md",
-        "sha256": "e8d1c43c36906002602beed5d86c1b175763677a0b3bd537124d1f5e77e5e877"
+        "sha256": "1d07883cc97508026ce295da6dd383a929705c04f1319c7cfd0cc8eb238525c1"
+      },
+      {
+        "path": "../../../engine/comun/estilo.py",
+        "sha256": "337749621de210cf5558f524241f0e4126a2881453a94b3fb41eab7f5c82beb2"
       }
-    ],
-    "digest": "523443491d0d2793132e4cbf9eb5488d9795d2446cb42e59c43e2a64e536f338"
+    ]
   },
   "curriculum": {
     "objective_id": "EJEMPLO-MAT-FRACCIONES-01",
@@ -30,13 +33,14 @@
       "license": "CC BY 4.0"
     }
   ],
+  "ai": null,
   "cultural_profile": {
     "id": "valle-ejemplo",
     "version": "0.1.0",
     "status": "draft",
     "fictitious": true,
     "path": "../../../profiles/valle-ejemplo/profile.json",
-    "sha256": "94c1b42502955b63e572933d0baf426da020e871f9fb5fefa4f5ac0d55f1359f"
+    "sha256": "315bb1142a1666f4691653cba00700d85e98ab9ba69adbecb1632a9035f57c67"
   },
   "root": "../../..",
   "audits": [
@@ -47,7 +51,20 @@
       "tool_sha256": "3b532b28923cdc62e8cbad976e8505e2c7c267c6a76ee76fde007b0d72d7cda8",
       "exit_code": 0,
       "passed": true,
-      "ran_at": "2026-12-23T14:37:10Z",
+      "ran_at": "2026-12-23T19:08:43Z",
+      "verdict": "APROBADO",
+      "errors": 0,
+      "warnings": 0,
+      "summary": "APROBADO: 0 errores, 0 avisos"
+    },
+    {
+      "name": "numbers",
+      "command": "python engine/auditor/auditar_numeros.py examples/fractions/valle-ejemplo/script.md",
+      "tool": "engine/auditor/auditar_numeros.py",
+      "tool_sha256": "73818cbc40d4a4eab7fdbad3692198c09ef28bca4a7465e59f5c039431d5fd73",
+      "exit_code": 0,
+      "passed": true,
+      "ran_at": "2026-12-23T19:08:43Z",
       "verdict": "APROBADO",
       "errors": 0,
       "warnings": 0,
@@ -55,12 +72,12 @@
     },
     {
       "name": "layout",
-      "command": "python engine/auditor/auditar.py examples/fractions/lesson.py FractionsValle",
+      "command": "python engine/auditor/auditar.py examples/fractions/lesson.py FractionsValle --perfil profiles/valle-ejemplo/profile.json",
       "tool": "engine/auditor/auditar.py",
-      "tool_sha256": "ee52bfeb7584ef97454db81598df0bfacdb183741a00ffcac02bac5d93b50067",
+      "tool_sha256": "99d4928346232b23be23400b8c37bc8491127277026b00de787489ca2c8d87cd",
       "exit_code": 0,
       "passed": true,
-      "ran_at": "2026-12-23T14:38:43Z",
+      "ran_at": "2026-12-23T19:09:14Z",
       "verdict": "APROBADO",
       "errors": 0,
       "warnings": 0,
@@ -71,8 +88,13 @@
     "status": "approved",
     "role": "demo-reviewer",
     "approved_at": "2026-12-23",
-    "digest": "523443491d0d2793132e4cbf9eb5488d9795d2446cb42e59c43e2a64e536f338",
-    "note": "Fictitious demo approval. No real person reviewed this lesson."
+    "digest": "f3b774e4d00e2e5d865a4901f34852cfb6cbb9d27713c73c9bd2d7d97fe92b21",
+    "note": "Fictitious demo approval. No real person reviewed this lesson.",
+    "video": {
+      "name": "FractionsValle.mp4",
+      "sha256": "616134edb802b4f49bb8b5054018ea27d2a16ed75c704eceecaab897760149b7"
+    }
   },
-  "created_at": "2026-12-23T14:38:43Z"
+  "created_at": "2026-12-23T19:09:14Z",
+  "record_sha256": "da1ac3e6009c4032947e54d733290ea2d91e77c6752948a5aab56f820f1739e2"
 }

@@ -181,7 +181,7 @@ def ensenar(s, perfil):
     reto = VGroup(
         texto(f"Si {ej['shared_item_definite']} se parte en 8", tamano=48),
         texto("partes iguales,", tamano=48),
-        texto("¿cuántas octavas son 1/2?", tamano=54, color=AMARILLO),
+        texto("¿cuántos octavos son 1/2?", tamano=54, color=AMARILLO),
     ).arrange(DOWN, buff=0.2).move_to([0, 3.5, 0])
     s.play(FadeIn(reto, scale=1.05), run_time=0.9)
 
@@ -211,7 +211,7 @@ def ensenar(s, perfil):
     s.play(FadeOut(VGroup(reto, respuesta, nota, pausa)),
            *[FadeOut(o) for o in octavos], run_time=0.7)
     cierre = VGroup(
-        texto("Una fracción son", tamano=50, color=GRIS),
+        texto("Con una fracción contamos", tamano=50, color=GRIS),
         texto("partes IGUALES", tamano=68, color=AMARILLO),
         texto("de un todo.", tamano=50, color=GRIS),
     ).arrange(DOWN, buff=0.3).move_to([0, 1.8, 0])

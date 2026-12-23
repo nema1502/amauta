@@ -30,12 +30,12 @@
 | 21,4 | «2/4 = 1/2» | Dos cuartos son una mitad |
 | 22,4 | «la misma cantidad» | Es la misma cantidad dicha de dos maneras |
 | 25,6 | La etiqueta cambia a «PAUSA · AHORA TÚ» | Ahora le toca pensar a él o a ella |
-| 26,4 | «Si el pan se parte en 8 partes iguales, ¿cuántas octavas son 1/2?» | La pregunta de comprobación |
+| 26,4 | «Si el pan se parte en 8 partes iguales, ¿cuántos octavos son 1/2?» | La pregunta de comprobación |
 | 27,3 | Aparece el pan partido en 8 trozos | Material para pensar |
 | 28,1 | Tres puntos se encienden, uno por segundo | Unos 3 s para pensar; quien enseña puede pausar el video |
 | 32,3 | Se apagan 4 trozos y aparece «4/8 = 1/2» | La respuesta, después de pensar |
 | 33,1 | «la misma cantidad, más trozos» | Cambian los trozos, no la cantidad |
-| 36,9 | «Una fracción son partes IGUALES de un todo.» | La idea que se lleva |
+| 36,9 | «Con una fracción contamos partes IGUALES de un todo.» | La idea que se lleva |
 | 40,9 | Firma «Matemática · Fracciones» | Cierre |
 | 44,2 | Fin | |
 
@@ -54,7 +54,7 @@
 |---|---|---|---|
 | 1 | ¿Cubre un objetivo del currículo, citado con su referencia? | SÍ | Cita EJEMPLO-MAT-FRACCIONES-01. Es una referencia inventada para el ejemplo; una lección real cita el currículo de la institución. |
 | 2 | ¿Parte de algo que el estudiante ya vive? (el ancla) | SÍ | Parte del reparto de comida en la fiesta, tomado del ejemplo cotidiano del perfil. En un perfil real lo escribe la comunidad. |
-| 3 | ¿Habla desde el perfil cultural? (idioma, lugares, formas de explicar) | SÍ | La fiesta, lo que se reparte y quiénes reparten salen del perfil puerto-ejemplo; con otro perfil cambian las palabras y no la matemática. |
+| 3 | ¿Habla desde el perfil cultural? (idioma, lugares, formas de explicar) | SÍ | La fiesta, lo que se reparte y quiénes reparten se leen del perfil puerto-ejemplo, y el guion parte de ese reparto antes de usar números, como piden sus formas de explicar. No usa todavía sus lugares. |
 | 4 | ¿Respeta lo que el perfil pide evitar? | SÍ | El guion no usa como ejemplo los naufragios ni las muertes en el mar, que es lo que el perfil pide evitar. El auditor lo comprueba contra el perfil. |
 | 5 | ¿Cada dato y cada imagen tiene fuente y licencia? | SÍ | Todo se dibuja con el motor desde el código (MIT) y el perfil (CC BY 4.0). No hay fotos, música ni voz. Ver «Fuentes y licencias». |
 | 6 | ¿Tiene una pausa para comprobar que entendieron? | SÍ | A los 25,6 s la etiqueta cambia a «PAUSA · AHORA TÚ» y tres puntos dan unos 3 s para pensar antes de mostrar la respuesta. |

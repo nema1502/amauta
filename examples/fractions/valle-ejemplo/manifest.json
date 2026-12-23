@@ -18,15 +18,23 @@
       "license": "CC BY 4.0"
     }
   ],
-  "files": ["../lesson.py", "script.md"],
+  "files": [
+    "../lesson.py",
+    "script.md",
+    "../../../engine/comun/estilo.py"
+  ],
   "audits": [
     {
       "name": "script",
       "command": "python engine/auditor/auditar_guion.py examples/fractions/valle-ejemplo/script.md --perfil profiles/valle-ejemplo/profile.json"
     },
     {
+      "name": "numbers",
+      "command": "python engine/auditor/auditar_numeros.py examples/fractions/valle-ejemplo/script.md"
+    },
+    {
       "name": "layout",
-      "command": "python engine/auditor/auditar.py examples/fractions/lesson.py FractionsValle"
+      "command": "python engine/auditor/auditar.py examples/fractions/lesson.py FractionsValle --perfil profiles/valle-ejemplo/profile.json"
     }
   ]
 }

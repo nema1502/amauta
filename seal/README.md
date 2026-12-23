@@ -35,7 +35,7 @@ This is the output for the example lesson in this repository:
 $ python seal/seal.py verify examples/fractions/valle-ejemplo/seal.json
 
   OK     structure is valid
-  OK     file ../lesson.py  sha256 36c79ae35299
+  OK     file ../lesson.py  sha256 c23a4a8143d8
   OK     file script.md  sha256 e8d1c43c3690
   OK     profile valle-ejemplo v0.1.0 [draft, fictitious]  hash matches and it validates
   BLOCK  profile "valle-ejemplo" is draft, not approved

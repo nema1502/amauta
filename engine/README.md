@@ -8,7 +8,7 @@ scene before a person is asked to approve it. It is part of
 [Amauta](../README.md). A complete example that uses it, from cultural profile
 to sealed lesson, is in [`examples/fractions/`](../examples/fractions/).
 
-What works today and what does not is listed in [Pending](#pending--pendiente).
+What works today and what does not is listed in [Pending](#pendiente--pending).
 The text below is in Spanish because that is the language of the people who
 write lessons with it.
 
@@ -22,8 +22,10 @@ Parte de [Amauta](../README.md). El motor no trae marca propia de nadie: el tema
 
 ```bash
 pip install -r engine/requirements.txt
-python -m manim render -ql engine/plantillas/plantilla_vertical.py MiLeccion
+python -m manim render engine/plantillas/plantilla_vertical.py MiLeccion
 ```
+
+El formato (1080×1920 a 30 fps para la cápsula vertical) lo fija el motor: las banderas de calidad de Manim (`-ql`, `-qh`) no lo cambian.
 
 Hace falta **ffmpeg** en el PATH (lo usan el auditor de audio y la producción de voz). En Debian o Ubuntu: `sudo apt-get install ffmpeg libcairo2-dev libpango1.0-dev pkg-config` antes del `pip install`. La fuente por defecto es Segoe UI en Windows y `Sans` en los demás sistemas; se cambia con la variable de entorno `AMAUTA_FUENTE` o en `comun/estilo.py`.
 
@@ -36,7 +38,7 @@ Un ejemplo completo, con dos perfiles culturales y su sello, está en [`examples
 | Carpeta | Qué es |
 |---|---|
 | `comun/estilo.py` | tema visual: paletas, tipografía y helpers (`texto`, `pastilla`, `tarjeta`, `conectar`, `encajar`, `marca_agua`, `firma`, `barra_progreso`) |
-| `comun/iconos/` | 45 íconos de Font Awesome en SVG |
+| `comun/iconos/` | 52 íconos de Font Awesome en SVG |
 | `plantillas/` | escenas base: cápsula vertical 9:16 de lección y presentación 16:9 |
 | `auditor/` | auditores automáticos: diseño, sincronía, audio, guion de lección, presentaciones y mapa de beats |
 | `produccion/` | voz (TTS, voz propia o ElevenLabs), música por clima de escena, partir voz y producir |

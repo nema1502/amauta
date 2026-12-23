@@ -9,7 +9,8 @@ profile, so changing the profile changes the lesson:
 
 Both profiles are fictitious demos (see profiles/). The script is written by
 hand here, so the open core can show the whole path: profile -> lesson ->
-auditors -> seal. Add `-ql` for a fast, low-quality render.
+auditors -> seal. The engine fixes the format (1080x1920 at 30 fps, about two
+minutes to render), so Manim's quality flags (-ql, -qh) do not change it.
 
 Check it before rendering:
 

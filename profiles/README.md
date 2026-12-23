@@ -22,8 +22,8 @@ profiles/
 
 Both profiles in this repository are **inventions made to show the format**.
 They describe no real community and must never be used for a real school.
-Their `status` is `draft` and `fictitious` is `true`, so every tool refuses to
-treat a lesson made from them as publishable.
+Their `status` is `draft` and `fictitious` is `true`, so the seal of a lesson
+made from them can never say it is publishable.
 
 ## Format 0.1
 

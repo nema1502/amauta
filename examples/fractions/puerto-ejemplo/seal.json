@@ -9,14 +9,14 @@
     "files": [
       {
         "path": "../lesson.py",
-        "sha256": "36c79ae3529931f939918ecf83fde45221e90920ef90f68b9c53425577d72fcc"
+        "sha256": "c23a4a8143d8780f63880232e5ec03c9a842e6e5581fcc554c5502ef383700d1"
       },
       {
         "path": "script.md",
         "sha256": "545fc53ae8d97f918b6c2bd54f50d69761fe79f1c89219347d1b405c02ad9131"
       }
     ],
-    "digest": "679ee9f24d901f2b5835d0bb201d71b3819e2e37183ff2cf7868c9a27b5e4c4d"
+    "digest": "3b15675e822c15d9e14882e75677a7fcc6f4f2e484dddc6f0bfd0301561d7bbf"
   },
   "curriculum": {
     "objective_id": "EJEMPLO-MAT-FRACCIONES-01",
@@ -47,7 +47,7 @@
       "tool_sha256": "3b532b28923cdc62e8cbad976e8505e2c7c267c6a76ee76fde007b0d72d7cda8",
       "exit_code": 0,
       "passed": true,
-      "ran_at": "2026-12-23T14:17:01Z",
+      "ran_at": "2026-12-23T14:38:44Z",
       "verdict": "APROBADO",
       "errors": 0,
       "warnings": 0,
@@ -60,7 +60,7 @@
       "tool_sha256": "ee52bfeb7584ef97454db81598df0bfacdb183741a00ffcac02bac5d93b50067",
       "exit_code": 0,
       "passed": true,
-      "ran_at": "2026-12-23T14:17:34Z",
+      "ran_at": "2026-12-23T14:40:16Z",
       "verdict": "APROBADO",
       "errors": 0,
       "warnings": 0,
@@ -71,8 +71,8 @@
     "status": "approved",
     "role": "demo-reviewer",
     "approved_at": "2026-12-23",
-    "digest": "679ee9f24d901f2b5835d0bb201d71b3819e2e37183ff2cf7868c9a27b5e4c4d",
+    "digest": "3b15675e822c15d9e14882e75677a7fcc6f4f2e484dddc6f0bfd0301561d7bbf",
     "note": "Fictitious demo approval. No real person reviewed this lesson."
   },
-  "created_at": "2026-12-23T14:17:34Z"
+  "created_at": "2026-12-23T14:40:16Z"
 }

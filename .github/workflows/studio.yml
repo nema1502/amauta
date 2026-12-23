@@ -1,0 +1,96 @@
+name: studio
+
+# The lesson agent on a clean machine with an open-weight model, so anyone can
+# see it run. What it writes is a draft that nobody reviewed: it is kept as a
+# download together with its seal, which says so.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "studio/**"
+      - ".github/workflows/studio.yml"
+
+permissions:
+  contents: read
+
+env:
+  LLAMA_BUILD: b13665
+  LLAMA_SHA256: d1e44bf679332f12a788d4bd10206e906450feccfdfdfe1c046895f321b47b40
+  MODEL_URL: https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf
+  MODEL_SHA256: 7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
+
+jobs:
+  draft:
+    name: draft a lesson with an open model
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - uses: actions/cache@v6
+        id: model
+        with:
+          path: ~/models
+          key: model-${{ env.MODEL_SHA256 }}
+
+      - name: Download the model (Qwen3 4B, Apache-2.0)
+        if: steps.model.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/models
+          curl -fsSL -o ~/models/model.gguf "$MODEL_URL"
+
+      - name: Check the model file
+        run: echo "$MODEL_SHA256  $HOME/models/model.gguf" | sha256sum -c
+
+      - name: Start llama.cpp
+        run: |
+          curl -fsSL -o llama.tar.gz "https://github.com/ggml-org/llama.cpp/releases/download/$LLAMA_BUILD/llama-$LLAMA_BUILD-bin-ubuntu-x64.tar.gz"
+          echo "$LLAMA_SHA256  llama.tar.gz" | sha256sum -c
+          mkdir llama && tar -xzf llama.tar.gz -C llama
+          server=$(find "$PWD/llama" -name llama-server -type f | head -n 1)
+          "$server" -m ~/models/model.gguf --host 127.0.0.1 --port 8080 -c 6144 --jinja > server.log 2>&1 &
+          for _ in $(seq 1 150); do curl -sf http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
+          curl -sf http://127.0.0.1:8080/health || { tail -n 50 server.log; exit 1; }
+
+      - name: Draft the lesson
+        run: |
+          python studio/agent.py --url http://127.0.0.1:8080/v1 --repairs 5 \
+            --profile profiles/valle-ejemplo/profile.json \
+            --objective-id EJEMPLO-MAT-FRACCIONES-01 \
+            --objective "Reconocer una fracción como partes iguales de un todo y ver que 2/4 y 1/2 son la misma cantidad." \
+            --source "Referencia inventada para el ejemplo." \
+            --subject "Matemática · Fracciones" \
+            --out drafts/ci
+
+      - name: System libraries and the engine
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libcairo2-dev libpango1.0-dev pkg-config
+          pip install -r engine/requirements.txt
+
+      - name: Seal the draft; nobody can approve it yet
+        run: |
+          python seal/seal.py create drafts/ci/manifest.json
+          python seal/seal.py verify drafts/ci/seal.json
+          if python seal/seal.py approve drafts/ci/seal.json --role teacher; then
+            echo "::error::a draft with a blank checklist was approved"
+            exit 1
+          fi
+
+      - name: Render the draft
+        run: python -m manim render drafts/ci/scene.py Capsule
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: unreviewed-draft
+          path: |
+            drafts/ci
+            media/videos/scene/1920p30/Capsule.mp4
+          retention-days: 30

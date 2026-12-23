@@ -1,7 +1,7 @@
 name: render
 
-# Renders the example lesson on a clean machine, so "it works on my laptop"
-# is not the only proof. The video is kept as a download for 14 days.
+# Renders the lessons on a clean machine, so "it works on my laptop" is not the
+# only proof, and builds the public demo page from those videos.
 
 on:
   push:
@@ -12,10 +12,32 @@ permissions:
   contents: read
 
 jobs:
-  example-lesson:
-    name: render the example lesson
+  lesson:
+    name: render ${{ matrix.video }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - video: FractionsValle
+            file: examples/fractions/lesson.py
+            scene: FractionsValle
+            output: media/videos/lesson/1920p30/FractionsValle.mp4
+            profile: profiles/valle-ejemplo/profile.json
+            expected: "1080,1920,44\\.2"
+          - video: FractionsPuerto
+            file: examples/fractions/lesson.py
+            scene: FractionsPuerto
+            output: media/videos/lesson/1920p30/FractionsPuerto.mp4
+            profile: profiles/puerto-ejemplo/profile.json
+            expected: "1080,1920,44\\.2"
+          - video: AgentDraft
+            file: examples/agent-draft/scene.py
+            scene: Capsule
+            output: media/videos/scene/1920p30/Capsule.mp4
+            profile: profiles/valle-ejemplo/profile.json
+            expected: "1080,1920,55\\.6"
     steps:
       - uses: actions/checkout@v7
 
@@ -32,22 +54,75 @@ jobs:
       - name: Install the engine's dependencies
         run: pip install -r engine/requirements.txt
 
-      - name: Layout auditor, both versions
+      - name: Layout auditor, with what the profile asks to avoid
         run: |
-          python engine/auditor/auditar.py examples/fractions/lesson.py FractionsValle
-          python engine/auditor/auditar.py examples/fractions/lesson.py FractionsPuerto
+          python engine/auditor/auditar.py "${{ matrix.file }}" "${{ matrix.scene }}" \
+            --perfil "${{ matrix.profile }}"
+
+      - name: Layout auditor, the capsule written by hand
+        if: matrix.video == 'AgentDraft'
+        run: |
+          python engine/auditor/auditar.py studio/sample/scene.py Capsule \
+            --perfil profiles/valle-ejemplo/profile.json
 
       - name: Render
-        run: python -m manim render examples/fractions/lesson.py FractionsValle
+        run: python -m manim render "${{ matrix.file }}" "${{ matrix.scene }}"
 
-      - name: Check the video is 1080x1920 and 44.2 s
+      - name: Check the size and length of the video
         run: |
-          video=media/videos/lesson/1920p30/FractionsValle.mp4
-          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of csv=p=0 "$video" | tee probe.txt
-          grep -q '^1080,1920,44\.2' probe.txt
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration \
+            -of csv=p=0 "${{ matrix.output }}" | tee probe.txt
+          grep -q "^${{ matrix.expected }}" probe.txt
+          mkdir -p out && cp "${{ matrix.output }}" "out/${{ matrix.video }}.mp4"
 
       - uses: actions/upload-artifact@v7
         with:
-          name: FractionsValle
-          path: media/videos/lesson/1920p30/FractionsValle.mp4
+          name: video-${{ matrix.video }}
+          path: out/${{ matrix.video }}.mp4
           retention-days: 14
+
+  page:
+    name: build the demo page
+    needs: lesson
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: video-*
+          path: videos
+          merge-multiple: true
+
+      - name: Build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python web/build.py --videos videos --out _site
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        with:
+          path: _site
+
+  deploy:
+    name: publish the demo page
+    needs: page
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

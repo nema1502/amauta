@@ -4,9 +4,11 @@
 toolkit for producing vertical lesson capsules (9:16, for phones) and classroom
 presentations (16:9). It adds a visual theme, helpers that keep text inside a
 safe area, voice and music production, and **automatic auditors** that check a
-scene before a person is asked to approve it. It is part of
-[Amauta](../README.md). A complete example that uses it, from cultural profile
-to sealed lesson, is in [`examples/fractions/`](../examples/fractions/).
+lesson before a person is asked to approve it: layout, script, arithmetic and,
+for narrated videos, sync and audio. It is part of [Amauta](../README.md). A
+complete example that uses it, from cultural profile to sealed lesson, is in
+[`examples/fractions/`](../examples/fractions/); the lesson agent that writes
+drafts for it is in [`studio/`](../studio/).
 
 What works today and what does not is listed in [Pending](#pendiente--pending).
 The text below is in Spanish because that is the language of the people who
@@ -40,7 +42,7 @@ Un ejemplo completo, con dos perfiles culturales y su sello, está en [`examples
 | `comun/estilo.py` | tema visual: paletas, tipografía y helpers (`texto`, `pastilla`, `tarjeta`, `conectar`, `encajar`, `marca_agua`, `firma`, `barra_progreso`) |
 | `comun/iconos/` | 52 íconos de Font Awesome en SVG |
 | `plantillas/` | escenas base: cápsula vertical 9:16 de lección y presentación 16:9 |
-| `auditor/` | auditores automáticos: diseño, sincronía, audio, guion de lección, presentaciones y mapa de beats |
+| `auditor/` | auditores automáticos: diseño, sincronía, audio, guion de lección, cuentas, presentaciones y mapa de beats |
 | `produccion/` | voz (TTS, voz propia o ElevenLabs), música por clima de escena, partir voz y producir |
 
 ## Tu marca
@@ -56,8 +58,13 @@ En `comun/estilo.py`, en el bloque «Marca del estudio»:
 Cada auditor revisa una escena, un guion o un video antes de aprobarlo. Salen con código 1 si encuentran un error:
 
 ```bash
-# diseño: que nada se salga del cuadro, no se solape y se lea
-python engine/auditor/auditar.py examples/fractions/lesson.py FractionsValle
+# diseño: que nada se salga del cuadro, no se solape y se lea; con --perfil,
+# además, que en pantalla no aparezca nada de lo que el perfil pide evitar
+python engine/auditor/auditar.py examples/fractions/lesson.py FractionsValle \
+    --perfil profiles/valle-ejemplo/profile.json
+
+# cuentas: rehace cada igualdad del guion con fracciones exactas
+python engine/auditor/auditar_numeros.py examples/fractions/valle-ejemplo/script.md
 
 # guion: la lista de revisión de 7 preguntas, y lo que el perfil pide evitar
 python engine/auditor/auditar_guion.py examples/fractions/valle-ejemplo/script.md \
@@ -69,6 +76,8 @@ python engine/auditor/auditar_audio.py ...
 ```
 
 **El auditor de guion** exige que el guion responda, una por una, las 7 preguntas de la lista de revisión (objetivo del currículo, ancla, perfil cultural, lo que se evita, fuentes y licencias, pausa, accesibilidad) con un veredicto SÍ / NO / DUDOSO y una razón. Un NO o una pregunta sin responder rechaza el guion; un DUDOSO deja un aviso para que una persona decida. Con `--perfil` también rechaza el guion que nombre algo de lo que el perfil cultural pide evitar. No juzga si la respuesta es buena: eso lo hace una persona. Garantiza que nadie se salte la lista sin darse cuenta.
+
+**El auditor de cuentas** recalcula cada igualdad que encuentra (`2/4 = 1/2`, `3 × 4 = 12`, `1/4 de 20 = 5`) con fracciones exactas. Una igualdad falsa es un ERROR; lo que no puede decidir con seguridad queda como AVISO. No entiende problemas escritos en palabras: eso lo sigue revisando una persona.
 
 **El auditor de diseño** ejecuta la escena sin renderizarla y, después de cada animación, revisa cómo queda todo en reposo. Es un ERROR que un elemento se salga del cuadro o que dos textos se encimen (más del 25 % del menor). Es un AVISO que algo quede fuera de la zona segura, que un texto sea demasiado chico para un celular, que el contraste sea bajo o que `DURACION_TOTAL` no coincida con la duración real. El reporte queda en `auditoria/`.
 

@@ -8,7 +8,7 @@ La salida: se pega UNA sola vez el archivo `_VOZ_UN_BLOQUE.txt`, que lleva
 `<break time="1.5s" />` entre frase y frase, se descarga el único mp3 y esto
 lo parte en 01.mp3, 02.mp3, … listos para `producir.py --clips`.
 
-    python produccion/partir_voz.py produccion/lineas_tiempo/mi_serie_02.json \\
+    python produccion/partir_voz.py produccion/lineas_tiempo/mi_leccion_02.json \\
         --audio ~/Descargas/ElevenLabs_xxx.mp3
 
 Si el número de trozos no coincide con el de frases, **no adivina**: dice

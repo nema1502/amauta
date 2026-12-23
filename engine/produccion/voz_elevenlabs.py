@@ -1,14 +1,14 @@
 """Genera la voz en off con ElevenLabs, UNA FRASE POR ARCHIVO.
 
-Por qué una por archivo y no un bloque: la sincronía del canal se sostiene
-porque cada frase entra en su segundo exacto (práctica 7.23). Un audio corrido
+Por qué una por archivo y no un bloque: la sincronía se sostiene
+porque cada frase entra en su segundo exacto. Un audio corrido
 respira distinto y se despega de los beats a los pocos segundos.
 
 Deja los clips numerados listos para `producir.py --clips`:
 
-    python produccion/voz_elevenlabs.py produccion/lineas_tiempo/mi_serie_02.json
-    python produccion/producir.py produccion/lineas_tiempo/mi_serie_02.json \\
-        --clips produccion/clips/mi_serie_02
+    python produccion/voz_elevenlabs.py produccion/lineas_tiempo/mi_leccion_02.json
+    python produccion/producir.py produccion/lineas_tiempo/mi_leccion_02.json \\
+        --clips produccion/clips/mi_leccion_02
 
 La voz se elige por nombre de la biblioteca pública o por id. Las voces
 compartidas hay que agregarlas a la cuenta antes de poder usarlas: eso lo
@@ -30,7 +30,7 @@ CLIPS = RAIZ / "produccion" / "clips"
 API = "https://api.elevenlabs.io/v1/"
 
 # Multilingual v2 es el que mejor pronuncia español; los modelos "turbo"
-# atropellan las cifras, que en este canal son medio guion.
+# atropellan las cifras, que en una lección de matemática son medio guion.
 MODELO = "eleven_multilingual_v2"
 
 

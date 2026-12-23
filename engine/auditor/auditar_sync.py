@@ -19,7 +19,7 @@ Reporta:
   AVISO  - ritmo demasiado rápido: mucho contenido nuevo por segundo
 
 Uso:
-    python auditor/auditar_sync.py mi_serie/video_01_mi_tema.py QueEsMiTema
+    python auditor/auditar_sync.py mi_leccion/video_01_mi_tema.py QueEsMiTema
     python auditor/auditar_sync.py --todos
 """
 

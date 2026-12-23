@@ -7,13 +7,13 @@ el MP4 ya producido y su línea de tiempo, y reporta:
   ERROR  - saturación (clipping): el pico real pasa de 0 dBTP
   ERROR  - hueco de silencio largo (el video se queda mudo)
   ERROR  - una frase de voz no suena donde dice la línea de tiempo
-  AVISO  - volumen integrado lejos de -14 LUFS (norma de TikTok/YouTube)
+  AVISO  - volumen integrado lejos de -14 LUFS (nivel habitual de las apps de video)
   AVISO  - pico real por encima de -1 dBTP (riesgo al recomprimir la app)
   AVISO  - música tapando la voz (poco contraste entre hablado y fondo)
   AVISO  - rango dinámico plano (todo al mismo volumen: aburre)
 
 Uso:
-    python auditor/auditar_audio.py mi_serie/02_mi_tema_PUBLICAR.mp4
+    python auditor/auditar_audio.py mi_leccion/02_mi_tema_PUBLICAR.mp4
     python auditor/auditar_audio.py --todos
 Reporte: auditoria/reporte_audio_<nombre>.md
 """
@@ -37,7 +37,7 @@ LUFS_OBJETIVO = -14.0
 #  - con un techo duro de -1 dBTP, este material (música con golpes) se queda
 #    en torno a -15.6 LUFS; forzar -14 exige comprimir tanto que la dinámica
 #    cae de 18 a 15.6 dB y el video suena aplastado. No compensa.
-#  - TikTok y YouTube normalizan al reproducir: BAJAN lo que viene muy alto,
+#  - Las apps de video normalizan al reproducir: BAJAN lo que viene muy alto,
 #    pero lo que viene algo bajo se escucha igual. Pasarse es peor que quedarse.
 LUFS_MIN = -16.2
 LUFS_MAX = -12.5

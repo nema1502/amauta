@@ -11,10 +11,15 @@ la guía de buenas prácticas:
   AVISO  - contraste bajo entre el texto y el fondo
   AVISO  - DURACION_TOTAL descalibrada respecto a la duración real
 
+Además lee lo que de verdad aparece en pantalla (no solo el guion): una
+igualdad falsa es ERROR, y con --perfil también lo es nombrar algo que la
+comunidad pidió evitar.
+
 Uso:
-    python auditor/auditar.py mi_serie/video_01_mi_tema.py QueEsMiTema
-    python auditor/auditar.py mi_serie/video_01_mi_tema.py          (todas las escenas)
+    python auditor/auditar.py mi_leccion/video_01_mi_tema.py QueEsMiTema
+    python auditor/auditar.py mi_leccion/video_01_mi_tema.py          (todas las escenas)
     python auditor/auditar.py --todos                             (todos los video_*.py)
+    python auditor/auditar.py escena.py Capsule --perfil perfiles/x/profile.json
 
 Sale con código 1 si hay ERRORES (útil para encadenar:  auditar && render).
 El reporte se guarda en auditoria/reporte_<Escena>.md.
@@ -33,6 +38,10 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from auditar_guion import revisar_perfil  # noqa: E402
+from auditar_numeros import revisar_linea  # noqa: E402
 
 from manim import (  # noqa: E402
     Arrow, CubicBezier, ImageMobject, Line, Scene, Text, VMobject, config,
@@ -211,6 +220,7 @@ class Auditoria:
         self.nombre = nombre
         self.hallazgos = {}   # clave -> dict
         self.animaciones = 0
+        self.textos_vistos = {}   # contenido -> primera vez en pantalla
 
     def registrar(self, nivel, clave, mensaje, t):
         if clave in self.hallazgos:
@@ -258,6 +268,10 @@ class Auditoria:
                     textos.append(m)
 
         for m in textos:
+            contenido = str(getattr(m, "original_text", "")
+                            or getattr(m, "text", "")).strip()
+            if contenido:
+                self.textos_vistos.setdefault(contenido, t)
             d = describir(m)
             # la puntuación suelta (".", "·", ":") es baja por naturaleza
             # Se juzga por el TAMAÑO DE FUENTE cuando se conoce, no por la
@@ -441,6 +455,20 @@ class Auditoria:
                         f"una línea/flecha atraviesa {describir(tx)} "
                         f"({penetracion:.1f} u dentro del texto)", t)
 
+    # -- contenido: lo que el estudiante lee --
+    def revisar_contenido(self, ruta_perfil=None):
+        """Cuentas y lista de evitar sobre cada texto que se mostró."""
+        for contenido, t in self.textos_vistos.items():
+            errores, avisos, _ = revisar_linea(contenido)
+            if ruta_perfil:
+                errores += revisar_perfil(contenido, ruta_perfil)
+            for e in errores:
+                self.registrar(NIVEL_ERROR, ("contenido", e),
+                               f"en pantalla «{contenido[:40]}»: {e}", t)
+            for a in avisos:
+                self.registrar(NIVEL_AVISO, ("contenido", a),
+                               f"en pantalla: {a}", t)
+
     # -- salida --
     def errores(self):
         return [h for h in self.hallazgos.values() if h["nivel"] == NIVEL_ERROR]
@@ -539,6 +567,9 @@ def main():
     parser.add_argument("escena", nargs="?", help="nombre de la clase (opcional)")
     parser.add_argument("--todos", action="store_true",
                         help="auditar todos los */video_*.py del proyecto")
+    parser.add_argument("--perfil", help="perfil cultural (profile.json): lo que "
+                                         "aparezca en pantalla se revisa contra "
+                                         "su lista de evitar")
     args = parser.parse_args()
 
     objetivos = []
@@ -563,6 +594,7 @@ def main():
         for clase in clases:
             print(f"\n== Auditando {ruta.name} :: {clase.__name__} ==")
             aud = auditar_escena(modulo, clase)
+            aud.revisar_contenido(args.perfil)
             reporte = RAIZ / "auditoria" / f"reporte_{clase.__name__}.md"
             aud.escribir_reporte(reporte)
             for h in sorted(aud.hallazgos.values(),

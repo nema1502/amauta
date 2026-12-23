@@ -12,7 +12,7 @@ NUEVOS aparecieron y en qué segundo empezaron a aparecer. Con eso, cada frase
 puede arrancar 0,3 s después de su beat: el ojo ve y después el oído oye.
 
 Uso:
-    python auditor/mapa_beats.py mi_serie/video_02_mi_tema.py MiTema
+    python auditor/mapa_beats.py mi_leccion/video_02_mi_tema.py MiTema
     python auditor/mapa_beats.py <archivo> <Escena> --json
 """
 

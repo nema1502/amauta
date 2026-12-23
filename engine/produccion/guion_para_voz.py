@@ -13,7 +13,7 @@ Escribe dos cosas, porque sirven para cosas distintas:
                                  sincronía: se despega de los beats.
 
 Uso:
-    python produccion/guion_para_voz.py produccion/lineas_tiempo/mi_serie_02.json
+    python produccion/guion_para_voz.py produccion/lineas_tiempo/mi_leccion_02.json
 """
 
 import argparse

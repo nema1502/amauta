@@ -4,14 +4,14 @@ Toma la línea de tiempo del video (JSON), genera:
   1. la voz en off (edge-tts) colocada frase por frase en su timestamp
   2. la música sincronizada (cambios de acorde y crashes en cada sección)
   3. la mezcla final con ffmpeg: la música se agacha sola cuando hay voz
-     (sidechain) y el conjunto se normaliza a -14 LUFS (nivel de TikTok/YouTube)
+     (sidechain) y el conjunto se normaliza a -14 LUFS (nivel habitual de las apps de video)
 
 Siempre deja DOS archivos:
   <salida>                 -> versión lista para publicar (con voz)
   <salida>_SIN_VOZ.mp4     -> solo música, para grabarle TU voz encima
 
 Uso:
-    python produccion/producir.py produccion/lineas_tiempo/mi_serie_01.json
+    python produccion/producir.py produccion/lineas_tiempo/mi_leccion_01.json
     python produccion/producir.py --todos
     # usar tu propia grabación en vez de la voz sintética:
     python produccion/producir.py <json> --voz mi_grabacion.wav
